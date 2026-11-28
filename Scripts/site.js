@@ -2174,11 +2174,50 @@
   setupProjectsViewToggle();
   setupHomeProjectGrid();
   setupHomeProjectPreviews();
-  // Projects overview: the name and one-liner sit inside the image and are filled with that same
-  // image (inverted and thresholded in CSS), so each letter is pure black or white against it.
+  // Projects overview: the name and one-liner sit inside the image. They are filled with a black and
+  // white map of that image: white where the image (laid over the page background, for cut-outs) is
+  // dark, black where it is light. No greys, so the text stays readable on every part of the image.
+  const pageBackground = (() => {
+    const match = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [];
+    const [r = 248, g = 248, b = 246, a = 1] = match.map(Number);
+    return a === 0 ? [248, 248, 246] : [r, g, b];
+  })();
+  const makeTextMap = (img) => {
+    const scale = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.fillStyle = `rgb(${pageBackground.join(',')})`;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const data = pixels.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const light = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      const value = light >= 128 ? 0 : 255; // light image → black text, dark image → white text
+      data[i] = value;
+      data[i + 1] = value;
+      data[i + 2] = value;
+      data[i + 3] = 255;
+    }
+    context.putImageData(pixels, 0, 0);
+    return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob && URL.createObjectURL(blob))));
+  };
   document.querySelectorAll('.project-overview-item').forEach((item) => {
     const img = item.querySelector('.project-overview-image img');
-    if (img) item.style.setProperty('--overview-image', `url("${img.src.replace(/"/g, '%22')}")`);
+    if (!img) return;
+    const apply = () => {
+      try {
+        makeTextMap(img).then((url) => {
+          if (url) item.style.setProperty('--overview-image', `url("${url}")`);
+        });
+      } catch (error) {
+        // Image could not be read: the text simply stays black.
+      }
+    };
+    if (img.complete && img.naturalWidth) apply();
+    else img.addEventListener('load', apply, { once: true });
   });
 
   setupHomePortraitPreview();

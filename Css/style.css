@@ -6815,7 +6815,8 @@ body.page-detail .detail-gallery-text .detail-gallery-text__body p {
 
 /* Projects overview: images larger and edge to edge (no gaps), with the name and one-liner inside
    each image. The text is filled with the image itself, inverted and then thresholded, so every
-   letter is pure black or pure white (never a grey that disappears into a mid-grey background). */
+   letter is pure black or pure white (never a grey that disappears into a mid-grey background).
+   The black/white map is made in site.js (canvas), so it looks the same in every browser. */
 .page-project-overview .project-overview-list {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
@@ -6836,15 +6837,13 @@ body.page-detail .detail-gallery-text .detail-gallery-text__body p {
   margin: 0;
   padding: clamp(12px, 1.2vw, 18px);
   color: transparent !important;
-  background-color: var(--bg) !important;
-  background-image: var(--overview-image) !important;
+  background-color: #000 !important;
+  background-image: var(--overview-image, none) !important;
   background-position: center bottom !important;
   background-size: contain !important;
   background-repeat: no-repeat !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
-  /* brightness nudges an exact 50% grey to one side before the threshold. */
-  filter: invert(1) grayscale(1) brightness(1.01) contrast(100000);
   transition: none !important;
 }
 
