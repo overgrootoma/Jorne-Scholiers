@@ -2174,6 +2174,13 @@
   setupProjectsViewToggle();
   setupHomeProjectGrid();
   setupHomeProjectPreviews();
+  // Projects overview: the name and one-liner sit inside the image and are filled with that same
+  // image (inverted and thresholded in CSS), so each letter is pure black or white against it.
+  document.querySelectorAll('.project-overview-item').forEach((item) => {
+    const img = item.querySelector('.project-overview-image img');
+    if (img) item.style.setProperty('--overview-image', `url("${img.src.replace(/"/g, '%22')}")`);
+  });
+
   setupHomePortraitPreview();
   setupProjectInformation();
   setupRailCurrentLabel();

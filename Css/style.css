@@ -6812,3 +6812,72 @@ body.page-detail .detail-gallery-text .detail-gallery-text__body p {
 .lightbox-swap-canvas.is-active {
   display: block;
 }
+
+/* Projects overview: images larger and edge to edge (no gaps), with the name and one-liner inside
+   each image. The text is filled with the image itself, inverted and then thresholded, so every
+   letter is pure black or pure white (never a grey that disappears into a mid-grey background). */
+.page-project-overview .project-overview-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-right: calc(-1 * clamp(20px, 3vw, 48px));
+  margin-left: calc(-1 * clamp(20px, 3vw, 48px));
+}
+
+.page-project-overview .project-overview-item {
+  position: relative;
+  display: block;
+}
+
+.page-project-overview :is(.project-overview-label, .project-overview-summary) {
+  position: absolute;
+  inset: 0;
+  align-self: stretch;
+  justify-self: stretch;
+  margin: 0;
+  padding: clamp(12px, 1.2vw, 18px);
+  color: transparent !important;
+  background-color: var(--bg) !important;
+  background-image: var(--overview-image) !important;
+  background-position: center bottom !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  /* brightness nudges an exact 50% grey to one side before the threshold. */
+  filter: invert(1) grayscale(1) brightness(1.01) contrast(100000);
+  transition: none !important;
+}
+
+.page-project-overview .project-overview-label * {
+  color: transparent !important;
+}
+
+.page-project-overview .project-overview-label {
+  flex-direction: row;
+  align-items: baseline;
+  align-content: flex-start;
+}
+
+.page-project-overview .project-overview-summary {
+  display: flex;
+  align-items: flex-end;
+  max-width: none;
+}
+
+@media (max-width: 900px) {
+  /* Phones: one image per row, so the text inside it stays readable. */
+  .page-project-overview .project-overview-list {
+    grid-template-columns: minmax(0, 1fr);
+    margin-right: -14px;
+    margin-left: -14px;
+  }
+
+  .page-project-overview :is(.project-overview-label, .project-overview-summary) {
+    padding: 10px;
+  }
+
+  .page-project-overview .project-overview-label {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
