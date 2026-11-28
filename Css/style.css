@@ -6881,3 +6881,27 @@ body.page-detail .detail-gallery-text .detail-gallery-text__body p {
     gap: 2px;
   }
 }
+
+/* Archive and Photography: no header bar any more; the images start right at the top (like the
+   project pages) and the rail starts under "Back to home", as on the project pages. */
+.page-archive .archive-list {
+  padding-top: 0;
+}
+
+@media (min-width: 901px) {
+  body.page-archive main.page-archive {
+    padding-top: 12px;
+  }
+}
+
+body.page-archive .archive-rail {
+  top: calc(var(--site-logo-offset-y) + var(--site-logo-height) + 44px);
+  height: calc(100dvh - var(--site-logo-offset-y) - var(--site-logo-height) - 44px);
+}
+
+/* Phones: the images start just under "Back to home". */
+@media (max-width: 900px) {
+  body.page-archive main.page-archive {
+    padding-top: calc(var(--site-logo-offset-y) + var(--site-logo-height) + 48px);
+  }
+}
