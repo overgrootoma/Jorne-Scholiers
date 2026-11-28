@@ -6842,6 +6842,7 @@ body.page-detail .detail-gallery-text .detail-gallery-text__body p {
   background-position: center bottom !important;
   background-size: contain !important;
   background-repeat: no-repeat !important;
+  image-rendering: pixelated;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   transition: none !important;

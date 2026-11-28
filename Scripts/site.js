@@ -2183,19 +2183,29 @@
     return a === 0 ? [248, 248, 246] : [r, g, b];
   })();
   const makeTextMap = (img) => {
-    const scale = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    // Small map (about 4 screen pixels per cell): averages small areas, so a letter does not break
+    // up into black and white bits on busy photos. Shown sharp (image-rendering: pixelated).
+    const scale = Math.min(1, 160 / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
     const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
     context.fillStyle = `rgb(${pageBackground.join(',')})`;
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(img, 0, 0, canvas.width, canvas.height);
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
     const data = pixels.data;
+    // Relative luminance (WCAG). Black and white text are equally readable at about 0.18; the
+    // switch sits higher (0.28), so mid-tones get white text: black only on clearly light areas.
+    const linear = (channel) => {
+      const c = channel / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
     for (let i = 0; i < data.length; i += 4) {
-      const light = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-      const value = light >= 128 ? 0 : 255; // light image → black text, dark image → white text
+      const luminance = 0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]);
+      const value = luminance > 0.28 ? 0 : 255; // light image → black text, otherwise white text
       data[i] = value;
       data[i + 1] = value;
       data[i + 2] = value;
