@@ -6905,3 +6905,16 @@ body.page-archive .archive-rail {
     padding-top: calc(var(--site-logo-offset-y) + var(--site-logo-height) + 48px);
   }
 }
+
+/* Projects overview: only the images; the text appears when you hover (or tab to) an image.
+   Touch screens have no hover, so there the text stays visible. */
+@media (hover: hover) and (pointer: fine) {
+  .page-project-overview :is(.project-overview-label, .project-overview-summary) {
+    opacity: 0;
+    transition: opacity 180ms ease !important;
+  }
+
+  .page-project-overview .project-overview-item:is(:hover, :focus-visible) :is(.project-overview-label, .project-overview-summary) {
+    opacity: 1;
+  }
+}
