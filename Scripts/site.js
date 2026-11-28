@@ -2174,6 +2174,62 @@
   setupProjectsViewToggle();
   setupHomeProjectGrid();
   setupHomeProjectPreviews();
+  // Projects overview: the name and one-liner sit inside the image. They are filled with a black and
+  // white map of that image: white where the image (laid over the page background, for cut-outs) is
+  // dark, black where it is light. No greys, so the text stays readable on every part of the image.
+  const pageBackground = (() => {
+    const match = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [];
+    const [r = 248, g = 248, b = 246, a = 1] = match.map(Number);
+    return a === 0 ? [248, 248, 246] : [r, g, b];
+  })();
+  const makeTextMap = (img) => {
+    // Small map (about 4 screen pixels per cell): averages small areas, so a letter does not break
+    // up into black and white bits on busy photos. Shown sharp (image-rendering: pixelated).
+    const scale = Math.min(1, 160 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.fillStyle = `rgb(${pageBackground.join(',')})`;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const data = pixels.data;
+    // Relative luminance (WCAG). Black and white text are equally readable at about 0.18; the
+    // switch sits higher (0.28), so mid-tones get white text: black only on clearly light areas.
+    const linear = (channel) => {
+      const c = channel / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    for (let i = 0; i < data.length; i += 4) {
+      const luminance = 0.2126 * linear(data[i]) + 0.7152 * linear(data[i + 1]) + 0.0722 * linear(data[i + 2]);
+      const value = luminance > 0.28 ? 0 : 255; // light image → black text, otherwise white text
+      data[i] = value;
+      data[i + 1] = value;
+      data[i + 2] = value;
+      data[i + 3] = 255;
+    }
+    context.putImageData(pixels, 0, 0);
+    return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob && URL.createObjectURL(blob))));
+  };
+  document.querySelectorAll('.project-overview-item').forEach((item) => {
+    const img = item.querySelector('.project-overview-image img');
+    if (!img) return;
+    const apply = () => {
+      try {
+        makeTextMap(img).then((url) => {
+          if (url) item.style.setProperty('--overview-image', `url("${url}")`);
+        });
+      } catch (error) {
+        // Image could not be read: the text simply stays black.
+      }
+    };
+    if (img.complete && img.naturalWidth) apply();
+    else img.addEventListener('load', apply, { once: true });
+  });
+
   setupHomePortraitPreview();
   setupProjectInformation();
   setupRailCurrentLabel();

@@ -855,7 +855,9 @@ function renderCollectionIndex(items, {
     ? `<h1 class="title-font"><a class="archive-heading-link" href="index.html" aria-label="Back to homepage">${escapeHtml(heading)}</a></h1>`
     : '';
 
-  return `
+  // Without a heading (Archive): no header bar, the same "Back to home" link as on project pages
+  // (outside <main>, so its difference blend sees the images and the page behind it).
+  return `${heading ? '' : '<a class="project-back-link" href="index.html">&lt; Back to home</a>'}
 <main class="page-archive" id="${sectionPrefix}-top">
   <aside class="archive-rail" aria-label="${escapeHtml(railAriaLabel)}">
     ${railLinks || '<div class="rail-empty"></div>'}
@@ -864,9 +866,9 @@ function renderCollectionIndex(items, {
     <div class="rail-preview-title"></div>
     <img alt="Preview" />
   </div>
-  <section class="archive-intro${heading ? '' : ' archive-intro--without-heading'}">
+  ${heading ? `<section class="archive-intro">
     ${headingMarkup}
-  </section>
+  </section>` : ''}
   <section class="archive-list">
     ${sections || `<div class="empty-state">${escapeHtml(emptyState)}</div>`}
   </section>

@@ -6812,3 +6812,109 @@ body.page-detail .detail-gallery-text .detail-gallery-text__body p {
 .lightbox-swap-canvas.is-active {
   display: block;
 }
+
+/* Projects overview: images larger and edge to edge (no gaps), with the name and one-liner inside
+   each image. The text is filled with the image itself, inverted and then thresholded, so every
+   letter is pure black or pure white (never a grey that disappears into a mid-grey background).
+   The black/white map is made in site.js (canvas), so it looks the same in every browser. */
+.page-project-overview .project-overview-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-right: calc(-1 * clamp(20px, 3vw, 48px));
+  margin-left: calc(-1 * clamp(20px, 3vw, 48px));
+}
+
+.page-project-overview .project-overview-item {
+  position: relative;
+  display: block;
+}
+
+.page-project-overview :is(.project-overview-label, .project-overview-summary) {
+  position: absolute;
+  inset: 0;
+  align-self: stretch;
+  justify-self: stretch;
+  margin: 0;
+  padding: clamp(12px, 1.2vw, 18px);
+  color: transparent !important;
+  background-color: #000 !important;
+  background-image: var(--overview-image, none) !important;
+  background-position: center bottom !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  image-rendering: pixelated;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  transition: none !important;
+}
+
+.page-project-overview .project-overview-label * {
+  color: transparent !important;
+}
+
+.page-project-overview .project-overview-label {
+  flex-direction: row;
+  align-items: baseline;
+  align-content: flex-start;
+}
+
+.page-project-overview .project-overview-summary {
+  display: flex;
+  align-items: flex-end;
+  max-width: none;
+}
+
+@media (max-width: 900px) {
+  /* Phones: one image per row, so the text inside it stays readable. */
+  .page-project-overview .project-overview-list {
+    grid-template-columns: minmax(0, 1fr);
+    margin-right: -14px;
+    margin-left: -14px;
+  }
+
+  .page-project-overview :is(.project-overview-label, .project-overview-summary) {
+    padding: 10px;
+  }
+
+  .page-project-overview .project-overview-label {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+/* Archive and Photography: no header bar any more; the images start right at the top (like the
+   project pages) and the rail starts under "Back to home", as on the project pages. */
+.page-archive .archive-list {
+  padding-top: 0;
+}
+
+@media (min-width: 901px) {
+  body.page-archive main.page-archive {
+    padding-top: 12px;
+  }
+}
+
+body.page-archive .archive-rail {
+  top: calc(var(--site-logo-offset-y) + var(--site-logo-height) + 44px);
+  height: calc(100dvh - var(--site-logo-offset-y) - var(--site-logo-height) - 44px);
+}
+
+/* Phones: the images start just under "Back to home". */
+@media (max-width: 900px) {
+  body.page-archive main.page-archive {
+    padding-top: calc(var(--site-logo-offset-y) + var(--site-logo-height) + 48px);
+  }
+}
+
+/* Projects overview: only the images; the text appears when you hover (or tab to) an image.
+   Touch screens have no hover, so there the text stays visible. */
+@media (hover: hover) and (pointer: fine) {
+  .page-project-overview :is(.project-overview-label, .project-overview-summary) {
+    opacity: 0;
+    transition: opacity 180ms ease !important;
+  }
+
+  .page-project-overview .project-overview-item:is(:hover, :focus-visible) :is(.project-overview-label, .project-overview-summary) {
+    opacity: 1;
+  }
+}
