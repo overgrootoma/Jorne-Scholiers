@@ -110,7 +110,7 @@ function personSchema() {
     image: absoluteUrl(profileImage),
     jobTitle: 'Graphic and Visual Designer',
     description: defaultDescription,
-    email: 'mailto:jorne.scholiers@icloud.com',
+    email: 'mailto:info@jornescholiers.be',
     sameAs: [
       'https://www.instagram.com/byjorne/',
       'https://www.linkedin.com/in/jorne-scholiers-28555923b/',
@@ -1191,7 +1191,7 @@ function renderAboutPage() {
     <h1 class="title-font">About</h1>
     <p>I&#39;m Jorne Scholiers, I am studying Visual Design at LUCA School of Arts in Ghent. My creative style is best described as abstract, experimental and bold. I&#39;ve always been drawn to visually dense work, the kind that invites you to look closer and keep discovering new details.</p>
     <p>I&#39;m always open to opportunities or collaborations. Feel free to contact me.</p>
-    <p><a href="mailto:Jorne.Scholiers@icloud.com">Jorne.Scholiers@icloud.com</a></p>
+    <p><a href="mailto:info@jornescholiers.be">info@jornescholiers.be</a></p>
   </section>
   <section class="about-details" tabindex="0" aria-label="Education, experience, and exhibitions">
     <section class="about-section" aria-labelledby="about-education-title">
