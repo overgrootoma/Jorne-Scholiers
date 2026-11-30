@@ -939,7 +939,7 @@
     const prevButton = lightbox.querySelector('.lightbox-control--prev');
     const nextButton = lightbox.querySelector('.lightbox-control--next');
     const zoomLevel = lightbox.querySelector('.lightbox-zoom-level');
-    const maxImageScale = 6;
+    const maxImageScale = 4;
     let currentIndex = 0;
     let lastFocusedElement = null;
     let swipeStart = null;
@@ -948,6 +948,10 @@
     let imageTranslate = { x: 0, y: 0 };
     let panStart = null;
     let pinchStart = null;
+    let wheelTargetScale = null;
+    let wheelAnchor = { x: 0, y: 0 };
+    let wheelFrame = 0;
+    let gestureStartScale = null;
     const activeLightboxPointers = new Map();
     const touchLightboxQuery = window.matchMedia('(hover: none), (pointer: coarse)');
 
@@ -976,6 +980,10 @@
       if (zoomLevel) zoomLevel.textContent = `${Math.round(imageScale * 100)}%`;
     };
     const resetImageTransform = () => {
+      if (wheelFrame) window.cancelAnimationFrame(wheelFrame);
+      wheelFrame = 0;
+      wheelTargetScale = null;
+      gestureStartScale = null;
       imageScale = 1;
       imageTranslate = { x: 0, y: 0 };
       panStart = null;
@@ -1289,7 +1297,9 @@
         const points = Array.from(activeLightboxPointers.values());
         const distance = pointerDistance(points[0], points[1]);
         if (pinchStart.distance > 0) {
-          imageScale = clamp(pinchStart.scale * (distance / pinchStart.distance), 1, 4);
+          // Dampen the finger spread a little so pinching feels calmer on phones.
+          const ratio = Math.pow(distance / pinchStart.distance, 0.7);
+          imageScale = clamp(pinchStart.scale * ratio, 1, maxImageScale);
           applyImageTransform();
           suppressImageClick = true;
           event.preventDefault();
@@ -1376,12 +1386,62 @@
       pinchStart = null;
     });
 
+    // Smooth wheel / trackpad zoom: every event nudges a target scale in proportion
+    // to how far the wheel or trackpad actually moved, and the image eases towards
+    // that target frame by frame. This keeps fast trackpads from jumping in big steps.
+    const stepWheelZoom = () => {
+      wheelFrame = 0;
+      if (wheelTargetScale === null || !isOpen()) {
+        wheelTargetScale = null;
+        return;
+      }
+      const diff = wheelTargetScale - imageScale;
+      if (Math.abs(diff) < 0.004) {
+        zoomAt(wheelAnchor.x, wheelAnchor.y, wheelTargetScale);
+        wheelTargetScale = null;
+        return;
+      }
+      zoomAt(wheelAnchor.x, wheelAnchor.y, imageScale + diff * 0.2);
+      wheelFrame = window.requestAnimationFrame(stepWheelZoom);
+    };
+    const zoomTowards = (clientX, clientY, nextScale) => {
+      wheelTargetScale = clamp(nextScale, 1, maxImageScale);
+      wheelAnchor = { x: clientX, y: clientY };
+      if (!wheelFrame) wheelFrame = window.requestAnimationFrame(stepWheelZoom);
+    };
+
     stage.addEventListener('wheel', (event) => {
       if (!isOpen()) return;
       event.preventDefault();
-      const direction = event.deltaY > 0 ? -1 : 1;
-      zoomAt(event.clientX, event.clientY, imageScale + direction * 0.28);
+      if (gestureStartScale !== null) return;
+      let delta = event.deltaY;
+      if (event.deltaMode === 1) delta *= 16;
+      if (event.deltaMode === 2) delta *= window.innerHeight;
+      // Trackpad pinch arrives as ctrl+wheel with small deltas; scroll wheels and
+      // two-finger scrolling send larger ones, so they get a gentler factor.
+      const sensitivity = event.ctrlKey ? 0.0045 : 0.0012;
+      delta = clamp(delta, -120, 120);
+      const base = wheelTargetScale === null ? imageScale : wheelTargetScale;
+      zoomTowards(event.clientX, event.clientY, base * Math.exp(-delta * sensitivity));
     }, { passive: false });
+
+    // Desktop Safari reports trackpad pinches as gesture events instead of wheel events.
+    stage.addEventListener('gesturestart', (event) => {
+      if (!isOpen() || activeLightboxPointers.size > 0) return;
+      event.preventDefault();
+      gestureStartScale = imageScale;
+    });
+    stage.addEventListener('gesturechange', (event) => {
+      if (gestureStartScale === null) return;
+      event.preventDefault();
+      const dampened = Math.pow(event.scale || 1, 0.6);
+      zoomTowards(event.clientX, event.clientY, gestureStartScale * dampened);
+    });
+    stage.addEventListener('gestureend', (event) => {
+      if (gestureStartScale === null) return;
+      event.preventDefault();
+      gestureStartScale = null;
+    });
 
     lightboxImg.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -1398,6 +1458,7 @@
 
     // Zoom buttons scale around the centre of the image.
     const zoomFromCentre = (factor) => {
+      wheelTargetScale = null;
       const rect = lightboxImg.getBoundingClientRect();
       zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, imageScale * factor);
     };
