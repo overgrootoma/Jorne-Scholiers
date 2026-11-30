@@ -3267,6 +3267,13 @@ body.page-home {
   object-fit: cover;
 }
 
+.archive-entry-gallery video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .archive-grid-spacer {
   display: none;
 }

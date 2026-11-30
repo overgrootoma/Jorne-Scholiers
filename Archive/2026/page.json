@@ -1,5 +1,9 @@
 {
   "image_order": [
+    "69.mp4",
+    "68.mp4",
+    "67.mp4",
+    "66.mp4",
     "64.webp",
     "65.webp",
     "2.1.png",
@@ -15,5 +19,11 @@
     "63.webp"
   ],
   "image_spans": {},
-  "other_file_spans": {}
+  "other_file_spans": {},
+  "gif_videos": [
+    "69.mp4",
+    "68.mp4",
+    "67.mp4",
+    "66.mp4"
+  ]
 }

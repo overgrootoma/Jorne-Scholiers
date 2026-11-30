@@ -768,11 +768,30 @@ function renderCollectionIndex(items, {
     .map((item) => {
       const accent = item.accent || palette[0];
       const markerText = railTextColor(accent);
-      const orderedImages = orderFilesByPreference(item.images, item.pageConfig?.image_order);
-      const orderedOtherFiles = orderFilesByPreference(item.otherFiles, item.pageConfig?.other_file_order);
+      // "gif_videos" in page.json: videos shown in the grid like a gif (autoplay, muted, loop, no controls).
+      const gifVideos = new Set((Array.isArray(item.pageConfig?.gif_videos) ? item.pageConfig.gif_videos : [])
+        .filter((file) => item.otherFiles.includes(file)));
+      const orderedImages = orderFilesByPreference([...gifVideos, ...item.images], item.pageConfig?.image_order);
+      const orderedOtherFiles = orderFilesByPreference(item.otherFiles.filter((file) => !gifVideos.has(file)), item.pageConfig?.other_file_order);
       const gallery = orderedImages
         .map((file, idx) => {
           const src = toUrlPath(baseDirName, item.dirName, file);
+          if (gifVideos.has(file)) {
+            const videoSpan = resolveMediaSpan({
+              type: collectionType,
+              dirName: item.dirName,
+              fileName: file,
+              pageConfig: item.pageConfig,
+              kind: 'image',
+              fallback: 1,
+            });
+            return `
+      <figure data-span="${videoSpan}" class="media-gif">
+        <div class="media-frame">
+          <video src="${src}" autoplay muted loop playsinline preload="metadata" aria-label="${escapeHtml(item.title)} video"></video>
+        </div>
+      </figure>`;
+          }
           const orientation = imageOrientation(path.join(root, baseDirName, item.dirName, file));
           const span = resolveMediaSpan({
             type: collectionType,
