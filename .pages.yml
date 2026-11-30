@@ -16,6 +16,12 @@ media:
     output: /Archive
     rename: safe
     categories: [image, video]
+  - name: covers
+    label: Cover and overview images
+    input: "images/cover photo's"
+    output: "/images/cover photo's"
+    rename: safe
+    categories: [image]
   - name: photography
     label: Photography
     input: photography
@@ -50,7 +56,7 @@ content:
         required: true
       - name: one_liner
         label: One-liner
-        description: A very short line on what it is, e.g. "Book of generative images" or "Magazine design". Shown under the title on the project page and the Projects overview.
+        description: A very short line on what it is, e.g. "Book of generative images" or "Magazine design". Shown inside the image on the Projects overview (when you hover it; always on phones). On the project page it is only shown when the project has no tags.
         type: string
       - name: tags
         label: Tags (blue blocks)
@@ -59,7 +65,7 @@ content:
         list: true
       - name: short_title
         label: Short title (optional)
-        description: Shown in the homepage list instead of the title, e.g. "STFF".
+        description: Shown instead of the title in the homepage list and on the Projects overview, e.g. "STFF".
         type: string
       - name: year
         label: Year
@@ -80,16 +86,16 @@ content:
         type: string
       - name: cover
         label: Cover image
-        description: Used on the Projects overview and when the page is shared.
+        description: Used when the page is shared, as the still image of the showreel, and on the Projects overview when there is no overview image. Upload it in Media → Cover and overview images.
         type: image
         options:
-          media: projects
+          media: covers
       - name: overview_image
-        label: Overview image (cut-out, without background)
-        description: A PNG or WebP with a transparent background, shown on the Projects overview page (like the Brilliant Books book). It is shown whole, never cropped. Empty = the cover image.
+        label: Overview image (Projects overview)
+        description: The image of this project on the Projects overview and on the homepage on phones. The tiles are 4:3 and touch each other; the image is shown whole (never cropped), resting on the bottom edge. A photo and a cut-out (PNG/WebP without background) both work. The year, name and one-liner appear on top of it in black or white letters. Upload it in Media → Cover and overview images. Empty = the cover image.
         type: image
         options:
-          media: projects
+          media: covers
       - name: description
         label: Text
         description: Leave an empty line between paragraphs.
@@ -160,6 +166,7 @@ content:
             fields:
             - name: title
               label: Title (optional)
+              description: 'Also makes a link straight to this section: the title "Het Perron" gives …/project-name.html#het-perron (lowercase, spaces become dashes). Handy for the Exhibitions links on the homepage.'
               type: string
             - name: intro
               label: Introduction (optional, shown larger)
@@ -251,6 +258,7 @@ content:
             required: true
           - name: href
             label: Link (optional)
+            description: 'A project page, or a text section on it, e.g. /project-2026-0-sound-translations-of-fungal-forms.html#het-perron'
             type: string
       - name: experience
         label: Experience

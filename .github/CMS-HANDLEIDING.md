@@ -17,18 +17,21 @@ Twee plekken om te werken:
    (GitHub vraagt dit de eerste keer; kies "Only select repositories").
 3. Open de repository en kies de branch **main**.
 
-Links zie je nu: **Projects**, **Homepage information** en **Media**.
+Links zie je nu: **Projects**, **Homepage information** en **Media** (met de mappen
+Project images, Archive, Cover and overview images en Photography).
 
 ## 2. Een nieuw project toevoegen
 
 1. Ga naar **Media → Project images** en maak een nieuwe map, bv. `2027 Project naam`.
-   Upload daar al je foto's (en eventueel PDF's of video's).
+   Upload daar al je foto's (en eventueel PDF's of video's). De cover en de overview image
+   upload je in **Media → Cover and overview images**.
 2. Ga naar **Projects → Add an entry** en vul in:
-   - **Showreel** (optioneel): een video die het project over het hele scherm opent (zie 6)
+   - **Showreel** (optioneel): een video die het project over het hele scherm opent (zie 7)
    - **Title** en **Year** (verplicht)
    - **One-liner** en **Tags**: korte omschrijving en blauwe blokjes (zie 5)
    - **Position**: 1 = bovenaan. Leeg = onderaan de lijst.
-   - **Cover image**: de hoofdfoto voor de Projects-pagina
+   - **Cover image**: de foto die verschijnt als iemand de pagina deelt
+   - **Overview image**: de foto op de Projects-pagina (zie 6). Leeg = de cover.
    - **Text**: je beschrijving. Eén enter = nieuwe regel, een lege regel = nieuwe alinea.
    - **Photo order**: voeg alle foto's van het project toe als vakjes, in de juiste volgorde.
    - **Homepage hover images**: max. 4 foto's die verschijnen als je over de titel beweegt
@@ -64,7 +67,8 @@ computer.
 - **Sleep** een foto naar een andere plek om de volgorde te wijzigen.
 - **Klik** op een foto: rechts pas je de breedte, de startkolom, "nieuwe rij" en de alt-tekst aan.
   Met ← en → schuif je ze één plek op.
-- **+ Photo** voegt een foto uit de map van het project toe, **+ Text section** een tekstsectie.
+- **+ Photo** voegt een foto uit de map van het project toe, **+ Text section** een tekstsectie
+  en **+ YouTube video** zet de YouTube-video van het project op die plek (zie 5).
 - Klik **Save**. Na 1 à 2 minuten staat het online.
 
 De eerste keer vraagt de editor een GitHub-sleutel (token). Maak die zelf aan via de link in de
@@ -103,7 +107,7 @@ vakje om de volgorde te wijzigen. De breedte en positie per foto staan eronder b
 **Project images and text sections**; die instellingen verhuizen mee met de foto.
 Een foto weghalen doe je op beide plekken (de layout-editor doet dat in één keer).
 
-## 5. Tekstsecties, tags en one-liner
+## 5. Tekstsecties, video, tags en one-liner
 
 **Tekstsectie tussen foto's** (voor een case study): in de layout-editor met **+ Text section**,
 of in het CMS onder **Project images and text sections** met **Add → Text section**. Een
@@ -116,18 +120,42 @@ tekstsectie heeft drie velden, die je elk leeg mag laten:
 Ze staat op hetzelfde grid als de foto's: zet ze bv. op **3** kolommen naast een foto van **3**
 kolommen.
 
+Een tekstsectie met een titel krijgt ook een eigen link. De titel "Het Perron" op de STFF-pagina
+wordt `/project-2026-0-sound-translations-of-fungal-forms.html#het-perron` (kleine letters,
+spaties worden streepjes). Zo'n link kan je bv. bij **Exhibitions** op de homepage zetten; de
+bezoeker komt dan meteen bij die sectie uit. Pas je de titel aan, pas dan ook de link aan.
+
+**YouTube-video tussen de foto's**: vul bij het project **YouTube link** in en voeg in de
+layout-editor **+ YouTube video** toe (in het CMS: **Add → YouTube video (place)**). De video
+komt dan op volle breedte op die plek. Zonder dat blok staat ze na alle foto's.
+
 **Tags** zijn de kleine blauwe blokjes onder de projecttitel, bv. `book`, `album art`,
 `installation`. Je past ze aan bij **Tags (blue blocks)**, één woord of korte term per regel.
-De **One-liner** staat onder de kaartjes op de Projects-pagina.
+De **One-liner** verschijnt samen met het jaar en de naam in de foto op de Projects-pagina
+(zie 6). Op de projectpagina zelf staat ze alleen als het project geen tags heeft.
 
-## 6. Showreel (optioneel)
+## 6. De Projects-pagina
+
+Op de Projects-pagina staan alle projecten als foto's in een raster, rand aan rand
+(3 naast elkaar op een computer, 1 per rij op een telefoon). Per project is dat de
+**Overview image**, of de **Cover image** als die leeg is. Hetzelfde beeld staat ook op de
+homepage op een telefoon.
+
+- Elk vakje is 4:3. De foto wordt nooit bijgesneden: ze staat helemaal in beeld, onderaan
+  het vakje. Een gewone foto werkt, een uitgeknipte PNG/WebP zonder achtergrond ook.
+- Beweeg je over een foto, dan verschijnen het jaar, de naam (of de **Short title**) en de
+  one-liner in de foto, in zwart of wit naargelang wat eronder ligt. Op een telefoon staan ze
+  er altijd.
+- De volgorde is die van **Position**.
+
+## 7. Showreel (optioneel)
 
 Helemaal bovenaan elk project staat **Showreel**. Kies daar een korte video (mp4 of webm, zonder
 geluid). Het project opent dan met die video over het hele scherm; pas als je scrolt, zie je de
 rest van het project. Leeg = gewone projectpagina. Hou de video klein (± 1920 px breed, onder
 15 MB), dan laadt ze snel.
 
-## 7. Gevonden worden op Google
+## 8. Gevonden worden op Google
 
 Per project kan je in het CMS nog drie dingen invullen (alles is optioneel):
 
@@ -136,7 +164,7 @@ Per project kan je in het CMS nog drie dingen invullen (alles is optioneel):
 - **alt text** per foto: een korte beschrijving van wat erop staat. Helpt Google Afbeeldingen
   en mensen met een schermlezer.
 
-## 8. Foto's in het Archive
+## 9. Foto's in het Archive
 
 Hier hoef je niets in te vullen: alles wat in de map staat, komt op de site.
 
@@ -147,16 +175,18 @@ Hier hoef je niets in te vullen: alles wat in de map staat, komt op de site.
 (**Media → Photography** werkt op dezelfde manier, maar die pagina is voorlopig verborgen:
 niets op de site linkt ernaar.)
 
-## 9. Homepage-info
+## 10. Homepage-info
 
 Onder **Homepage information** pas je About, Exhibitions, Experience, Education en
 de links aan.
 
 - **Year or dates**: bv. `2025` of `2023 — 2026`.
+- **Link**: een webadres, een projectpagina of een sectie op een projectpagina
+  (zie 5, bv. `/project-2026-0-sound-translations-of-fungal-forms.html#het-perron`).
 - Een **lege rij** bij Links (geen tekst, geen link) wordt een witregel, bv. tussen je
   contactgegevens en je sociale media.
 
-## 10. Controleren of het online staat
+## 11. Controleren of het online staat
 
 Op GitHub, tab **Actions**, zie je per wijziging een run
 "Deploy static content to Pages":
@@ -169,7 +199,7 @@ Op GitHub, tab **Actions**, zie je per wijziging een run
 
 Een foto die niet (meer) bestaat, wordt overgeslagen, dus je site breekt daar niet van.
 
-## 11. Samen met VS Code werken
+## 12. Samen met VS Code werken
 
 Het CMS maakt commits op GitHub. Doe daarom in VS Code **altijd eerst `git pull`**
 (of Sync Changes) voor je zelf iets aanpast, anders krijg je conflicten.
