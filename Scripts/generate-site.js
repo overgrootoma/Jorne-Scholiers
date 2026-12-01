@@ -788,7 +788,7 @@ function renderCollectionIndex(items, {
             return `
       <figure data-span="${videoSpan}" class="media-gif">
         <div class="media-frame">
-          <video src="${src}" autoplay muted loop playsinline preload="metadata" aria-label="${escapeHtml(item.title)} video"></video>
+          <video src="${src}" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="${escapeHtml(item.title)} video"></video>
         </div>
       </figure>`;
           }

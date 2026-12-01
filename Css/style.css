@@ -3274,6 +3274,13 @@ body.page-home {
   object-fit: cover;
 }
 
+/* Never show the iOS play button over the gif videos (e.g. in Low Power Mode). */
+.media-gif video::-webkit-media-controls-start-playback-button,
+.media-gif video::-webkit-media-controls {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
 .archive-grid-spacer {
   display: none;
 }

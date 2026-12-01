@@ -2291,8 +2291,67 @@
     else img.addEventListener('load', apply, { once: true });
   });
 
+  // Archive "gif" videos: make sure they always play (muted autoplay can be skipped by the browser,
+  // e.g. when off-screen at load, after a tab switch, or in iOS Low Power Mode until the first tap).
+  function setupGifVideos() {
+    const videos = Array.from(document.querySelectorAll('.media-gif video'));
+    if (!videos.length) return;
+    const visible = new Set();
+    const tryPlay = (video) => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      if (!video.paused) return;
+      const attempt = video.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+    };
+    videos.forEach((video) => {
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+      ['loadeddata', 'canplay', 'pause', 'stalled', 'suspend'].forEach((type) => {
+        video.addEventListener(type, () => {
+          if (document.visibilityState === 'visible' && (visible.has(video) || !('IntersectionObserver' in window))) {
+            tryPlay(video);
+          }
+        });
+      });
+      tryPlay(video);
+    });
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visible.add(entry.target);
+            tryPlay(entry.target);
+          } else {
+            visible.delete(entry.target);
+          }
+        });
+      }, { rootMargin: '200px 0px' });
+      videos.forEach((video) => observer.observe(video));
+    }
+    const playAll = () => videos.forEach(tryPlay);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') playAll();
+    });
+    window.addEventListener('pageshow', playAll);
+    // iOS Low Power Mode only allows playback after a user gesture: start everything on the first one.
+    ['touchstart', 'pointerdown', 'click', 'scroll', 'keydown'].forEach((type) => {
+      window.addEventListener(type, playAll, { passive: true, capture: true });
+    });
+    // Safety net: some browsers silently drop a play() call.
+    window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      videos.forEach((video) => {
+        if (video.paused && (visible.has(video) || !('IntersectionObserver' in window))) tryPlay(video);
+      });
+    }, 1500);
+  }
+
   setupHomePortraitPreview();
   setupProjectInformation();
   setupRailCurrentLabel();
   setupMotion();
+  setupGifVideos();
 })();
