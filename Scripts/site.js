@@ -2340,6 +2340,98 @@
     ['touchstart', 'pointerdown', 'click', 'scroll', 'keydown'].forEach((type) => {
       window.addEventListener(type, playAll, { passive: true, capture: true });
     });
+    // Click a video to see it large, in the same viewer style as the photos (arrows step through the videos).
+    const viewer = document.createElement('div');
+    viewer.className = 'image-lightbox video-lightbox';
+    viewer.setAttribute('role', 'dialog');
+    viewer.setAttribute('aria-modal', 'true');
+    viewer.setAttribute('aria-label', 'Video viewer');
+    viewer.setAttribute('aria-hidden', 'true');
+    viewer.inert = true;
+    viewer.tabIndex = -1;
+    viewer.innerHTML = `
+      <button class="lightbox-close" type="button" aria-label="Close video viewer"><span aria-hidden="true">×</span></button>
+      <button class="lightbox-control lightbox-control--prev" type="button" aria-label="Previous video"><span aria-hidden="true">&lt;</span></button>
+      <div class="lightbox-stage">
+        <video muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto"></video>
+      </div>
+      <button class="lightbox-control lightbox-control--next" type="button" aria-label="Next video"><span aria-hidden="true">&gt;</span></button>
+    `;
+    document.body.appendChild(viewer);
+    const bigVideo = viewer.querySelector('video');
+    bigVideo.muted = true;
+    bigVideo.defaultMuted = true;
+    let viewerIndex = 0;
+    let viewerOpener = null;
+    const viewerOpen = () => viewer.classList.contains('is-visible');
+    const playBig = () => {
+      const attempt = bigVideo.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+    };
+    const showVideo = (index) => {
+      viewerIndex = (index + videos.length) % videos.length;
+      const source = videos[viewerIndex];
+      bigVideo.src = source.currentSrc || source.src;
+      bigVideo.setAttribute('aria-label', source.getAttribute('aria-label') || 'Archive video');
+      bigVideo.addEventListener('loadedmetadata', () => {
+        try { bigVideo.currentTime = source.currentTime || 0; } catch (error) { /* start from the beginning */ }
+        playBig();
+      }, { once: true });
+      playBig();
+      if (!viewerOpen()) {
+        viewerOpener = document.activeElement;
+        viewer.classList.add('is-visible');
+        viewer.setAttribute('aria-hidden', 'false');
+        viewer.inert = false;
+        document.body.classList.add('overlay-open');
+        window.requestAnimationFrame(() => viewer.focus({ preventScroll: true }));
+      }
+    };
+    const closeVideo = () => {
+      viewer.classList.remove('is-visible');
+      viewer.setAttribute('aria-hidden', 'true');
+      viewer.inert = true;
+      bigVideo.pause();
+      bigVideo.removeAttribute('src');
+      bigVideo.load();
+      document.body.classList.remove('overlay-open');
+      if (viewerOpener instanceof HTMLElement) viewerOpener.focus({ preventScroll: true });
+      viewerOpener = null;
+    };
+    bigVideo.addEventListener('pause', () => { if (viewerOpen()) playBig(); });
+    videos.forEach((video, index) => {
+      video.tabIndex = 0;
+      video.setAttribute('role', 'button');
+      video.addEventListener('click', () => showVideo(index));
+      video.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          showVideo(index);
+        }
+      });
+    });
+    viewer.querySelector('.lightbox-close').addEventListener('click', (event) => { event.stopPropagation(); closeVideo(); });
+    viewer.querySelector('.lightbox-control--prev').addEventListener('click', (event) => { event.stopPropagation(); showVideo(viewerIndex - 1); });
+    viewer.querySelector('.lightbox-control--next').addEventListener('click', (event) => { event.stopPropagation(); showVideo(viewerIndex + 1); });
+    viewer.addEventListener('click', (event) => { if (event.target === viewer || event.target.classList.contains('lightbox-stage')) closeVideo(); });
+    document.addEventListener('keydown', (event) => {
+      if (!viewerOpen()) return;
+      if (event.key === 'Escape') closeVideo();
+      else if (event.key === 'ArrowLeft') showVideo(viewerIndex - 1);
+      else if (event.key === 'ArrowRight') showVideo(viewerIndex + 1);
+    });
+    let swipe = null;
+    viewer.addEventListener('touchstart', (event) => {
+      if (event.touches.length === 1) swipe = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    }, { passive: true });
+    viewer.addEventListener('touchend', (event) => {
+      if (!swipe || !event.changedTouches.length) return;
+      const dx = event.changedTouches[0].clientX - swipe.x;
+      const dy = event.changedTouches[0].clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) showVideo(viewerIndex + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
     // Safety net: some browsers silently drop a play() call.
     window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;

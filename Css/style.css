@@ -6932,3 +6932,31 @@ body.page-archive .archive-rail {
     opacity: 1;
   }
 }
+
+/* Archive gif videos: open large in the same viewer style as the photos. */
+.media-gif video {
+  cursor: zoom-in;
+}
+
+.image-lightbox.video-lightbox video {
+  display: block;
+  max-width: calc(100vw - 108px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.image-lightbox.video-lightbox video::-webkit-media-controls-start-playback-button,
+.image-lightbox.video-lightbox video::-webkit-media-controls {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+@media (max-width: 650px) {
+  .image-lightbox.video-lightbox video {
+    max-width: calc(100vw - 68px);
+    max-height: calc(100dvh - 96px);
+  }
+}
