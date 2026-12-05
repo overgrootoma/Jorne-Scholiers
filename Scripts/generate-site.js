@@ -1289,7 +1289,10 @@ function writeSearchFiles(pageNames) {
 ${urls}
 </urlset>
 `);
-  writeFile('robots.txt', `User-agent: *
+  writeFile('robots.txt', `# Search engines and AI crawlers are welcome.
+# AI summary of this site: ${absoluteUrl('llms.txt')}
+
+User-agent: *
 Allow: /
 Disallow: /email-signature/
 Disallow: /editor/

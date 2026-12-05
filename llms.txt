@@ -1,0 +1,60 @@
+# Jorne Scholiers
+
+> Jorne Scholiers (b. 2005) is an independent graphic and visual designer based in Ghent (Gent), Belgium. He makes experimental, concept-driven work across editorial and book design, posters, packaging, visual identity, photography and creative coding, and is available for freelance commissions for clients in Belgium and abroad, remote included.
+
+Base URL: https://jornescholiers.be/
+
+Key facts:
+
+- Name: Jorne Scholiers (Instagram handle: @byjorne)
+- Role: graphic & visual designer, freelance (independent, one-off projects)
+- Location: Ghent, Belgium; works for Belgian and international clients, also remotely
+- Education: LUCA School of Arts, Ghent — Visual Design / Graphic Design (2023–2026); currently Visual Design / Digital Experience and the 3D track (2026–present)
+- Experience: graphic design internship at Broos Stoffels (2026)
+- Recognition: Jury Prize at the Senses exhibition, Het Perron, Ypres (2026) for STFF, made with Ruben Dejonghe
+- Exhibitions: Antwerp Art Weekend, selected by MONAR × UGG (2025); Senses, Het Perron, Ypres (2026)
+- Contact for commissions: info@jornescholiers.be
+
+### Practice
+
+Jorne works where graphic design meets art and technology. His work tends toward visual density, layered imagery, strong grids and abstract compositions, and plays with the tension between order and chaos. Many projects start from a self-built digital tool rather than standard design software: he designs the concept and builds custom image-making tools with AI-assisted coding, then turns the output into books, posters, prints or installations.
+
+### Services
+
+- Visual identity and branding
+- Editorial design, book design and magazines
+- Posters and printed matter
+- Packaging design
+- Art direction and visual concepts
+- Small websites and digital design
+- Creative coding and custom generative tools
+- Experimental photography and image composition
+- Motion and 3D, when connected to graphic work
+
+Best suited to cultural organisations, artists, publishers, independent brands, studios and anyone looking for a distinctive, experimental visual language.
+
+## Portfolio
+
+- [Home](index.html): Overview with about, contact, education, exhibitions and selected projects
+- [Projects](projects.html): All selected projects in one list
+- [Archive](archive.html): Experiments, drafts, visual studies and side projects from 2024–2026 (images and video)
+
+## Selected projects
+
+- [STFF — Sound Translations of Fungal Forms (2026)](project-2026-0-sound-translations-of-fungal-forms.html): With Ruben Dejonghe. Fungal growth translated into sound and image through a custom-built tool, resulting in a visual album, an immersive installation and physical artifacts. Shown at Senses (Het Perron, Ypres) and awarded the Jury Prize. Creative coding, book, album art.
+- [Isolation (2026)](project-2026-0-isolation.html): A book of generative images. 100 Unsplash photos found with the keyword "isolation" were rebuilt by a custom AI-coded tool as line grids, with a force field that distorts everything around the isolated subject. Creative coding, book.
+- [Brilliant Books — Interlinked (2025)](project-2025-0-brilliantbooks.html): A series of artist books on the work of Ghent artist Eddy De Buf, one book per project, linked by a map. Wooden base with printed biography, cotton fabric wrap, 40 × 50 cm. Book and editorial design.
+- [Big Summer Energy (2025)](project-2025-0-big-summer-energy.html): Abstract photographic series made by layering several photographs into one dense composition. Selected by MONAR and UGG and shown during Antwerp Art Weekend. Experimental photography.
+- [Colis Paris (2025)](project-2025-0-colis-paris.html): Packaging and printed matter for Image Format, a graphic design studio in Paris: custom package, three postcards, a flag, two branded items and a booklet. Packaging and print.
+- [Of All Things: Bord (2025)](project-2025-0-off-all-things-bord.html): A magazine built around one word, "bord" (board), from snowboards to traffic signs. Flexible six-column grid, bold typography and a traffic-sign colour system per chapter. Editorial design.
+- [Poster Party (2024)](project-2024-0-poster-party.html): Three posters with different visual languages (Museumnacht, Inscript, a Bob Marley quote on racism), each with a flyer, sticker and Instagram posts. Poster design.
+
+## Creative tools
+
+- [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html): Jorne's own platform of experimental browser tools "for making graphics by accident" — image manipulation, generative compositions, grids and motion, built with AI-assisted coding.
+
+## Contact
+
+- [Email](mailto:info@jornescholiers.be): info@jornescholiers.be — for freelance commissions and collaborations
+- [Instagram](https://www.instagram.com/byjorne/): @byjorne, latest work and process
+- [LinkedIn](https://www.linkedin.com/in/jorne-scholiers-28555923b/): Professional profile

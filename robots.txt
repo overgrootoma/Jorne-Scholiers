@@ -1,3 +1,6 @@
+# Search engines and AI crawlers are welcome.
+# AI summary of this site: https://jornescholiers.be/llms.txt
+
 User-agent: *
 Allow: /
 Disallow: /email-signature/
