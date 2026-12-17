@@ -533,6 +533,7 @@ function renderHead({
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="business-profile-verification" content="4Po5KI0Z3anIGsfkEeAql4-qa8v-zjGL3Ej82eOJvMc">
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(safeDescription)}">
   <meta name="author" content="${siteName}">
