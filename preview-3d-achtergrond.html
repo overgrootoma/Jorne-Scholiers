@@ -56,9 +56,33 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://jornescholiers.be/#jorne-scholiers","name":"Jorne Scholiers","url":"https://jornescholiers.be/","image":"https://jornescholiers.be/images/Jorne%20Scholiers%20about%20picture.jpg","jobTitle":"Graphic and Visual Designer","description":"Jorne Scholiers is a graphic and visual designer in Ghent (Gent), Belgium, making experimental work across visual identity, editorial design, typography, creative coding and photography.","email":"mailto:info@jornescholiers.be","sameAs":["https://www.instagram.com/byjorne/","https://www.linkedin.com/in/jorne-scholiers-28555923b/"],"affiliation":{"@type":"EducationalOrganization","name":"LUCA School of Arts","url":"https://www.luca-arts.be/"},"alumniOf":{"@type":"EducationalOrganization","name":"LUCA School of Arts"},"address":{"@type":"PostalAddress","addressLocality":"Ghent","addressRegion":"East Flanders","addressCountry":"BE"},"homeLocation":{"@type":"Place","name":"Ghent, Belgium"},"knowsAbout":["Graphic design","Visual design","Experimental graphic design","Visual identity","Editorial design","Book design","Typography","Poster design","Creative coding","Generative design","Experimental photography"]},{"@type":"WebSite","@id":"https://jornescholiers.be/#website","name":"Jorne Scholiers","alternateName":"Jorne Scholiers — Graphic Design Portfolio","url":"https://jornescholiers.be/","description":"Jorne Scholiers is a graphic and visual designer in Ghent (Gent), Belgium, making experimental work across visual identity, editorial design, typography, creative coding and photography.","author":{"@id":"https://jornescholiers.be/#jorne-scholiers"},"inLanguage":"en"}]}</script>
   <style>
     /* PREVIEW: 3D logo as full-screen homepage background (Scripts/bg3d.js). */
-    .home-bg-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 900ms ease; }
+    /* The canvas sits behind the page content; the text inverts whatever is under it. */
+    .home-bg-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 900ms ease; }
     body.has-3d-background .home-bg-canvas { opacity: 1; }
-    body.page-home main.home-exhibition { position: relative; z-index: 1; }
+    /* No stacking context on the way up, so the text can blend with the canvas. */
+    body.page-home main.home-exhibition,
+    body.page-home .home-exhibition .home-project-index,
+    body.page-home .home-exhibition .home-information { isolation: auto; z-index: auto !important; }
+    /* Corner logo temporarily hidden; content starts at the top. */
+    body.page-home .site-logo-slot { display: none !important; }
+    body.page-home { --site-logo-height: 0px !important; --site-logo-offset-y: 0px !important; }
+    /* Invert: white text in difference mode = the inverse of what is under it, always readable. */
+    body.page-home .home-exhibition h2,
+    body.page-home .home-exhibition .home-info-list,
+    body.page-home .home-exhibition .home-profile-links,
+    body.page-home .home-exhibition .home-project-link { mix-blend-mode: difference; }
+    html body.page-home main.home-exhibition h2,
+    html body.page-home main.home-exhibition h2 a,
+    html body.page-home main.home-exhibition .home-info-list,
+    html body.page-home main.home-exhibition .home-info-list *,
+    html body.page-home main.home-exhibition .home-profile-links,
+    html body.page-home main.home-exhibition .home-profile-links *,
+    html body.page-home main.home-exhibition .home-project-link,
+    html body.page-home main.home-exhibition .home-project-link *,
+    html body.page-home main.home-exhibition .home-projects-heading.home-projects-heading a { color: #fff !important; }
+    /* Hover keeps the normal blue highlight, not inverted. */
+    body.page-home .home-exhibition .home-project-link:is(:hover, :focus-visible),
+    body.page-home .home-exhibition h2:has(a:is(:hover, :focus-visible)) { mix-blend-mode: normal; }
   </style>
 </head>
 <body class="page-home">
