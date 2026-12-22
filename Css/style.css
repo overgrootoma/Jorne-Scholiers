@@ -6983,24 +6983,9 @@ main.page-project-overview {
     visibility: hidden;
   }
 
-  /* Links right under the About text: social media first, then e-mail and phone number. */
+  /* Links right under the About text, in the same order as on desktop. */
   body.page-home .home-profile-links {
     margin-top: 20px;
-  }
-
-  body.page-home .home-profile-links ul {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  body.page-home .home-profile-links .home-link-spacer {
-    display: none;
-  }
-
-  body.page-home .home-profile-links li:has(a[href^="mailto:"]),
-  body.page-home .home-profile-links li:has(a[href^="tel:"]) {
-    order: 1;
   }
 
   /* Archive: a plain title, like the others, with a larger area around it to tap. */
