@@ -5536,10 +5536,7 @@ main.page-project-overview {
 
   body.page-home .home-about-portrait {
     display: block;
-    width: 72px;
     height: auto;
-    /* Cancel the column gap so the portrait sits close to its heading and list. */
-    margin: -16px 0 -14px;
   }
 
   body.page-home .home-portrait-preview {
@@ -6970,8 +6967,20 @@ main.page-project-overview {
     margin-top: var(--home-section-gap) !important;
   }
 
+  /* Portrait on the right, beside the text; it disappears while scrolling away (site.js). */
+  body.page-home .home-about-primary {
+    position: relative;
+  }
+
   body.page-home .home-about-portrait {
-    margin: 0 0 14px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(38vw, 220px);
+  }
+
+  body.page-home .home-about-portrait.is-away {
+    visibility: hidden;
   }
 
   /* Links right under the About text: social media first, then e-mail and phone number. */
@@ -6994,9 +7003,10 @@ main.page-project-overview {
     order: 1;
   }
 
-  /* Archive: a plain title, like the others. */
+  /* Archive: a plain title, like the others, with a larger area around it to tap. */
   body.page-home .home-exhibition .home-archive-link {
-    padding: 0;
+    margin: -32px 0 -32px -14px;
+    padding: 32px 56px 32px 14px;
     color: var(--black) !important;
     background: none !important;
   }

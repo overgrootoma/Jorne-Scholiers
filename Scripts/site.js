@@ -2075,8 +2075,26 @@
     const smallPortrait = document.querySelector('.page-home .home-about-portrait');
     if (smallPortrait && smallPortrait.offsetWidth) {
       const playSmall = thresholdReveal(smallPortrait);
-      if (smallPortrait.complete) playSmall();
-      else smallPortrait.addEventListener('load', playSmall, { once: true });
+      const instant = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let away = window.scrollY > 80;
+      smallPortrait.classList.toggle('is-away', away);
+      const reveal = () => { if (!away) playSmall(); };
+      if (smallPortrait.complete) reveal();
+      else smallPortrait.addEventListener('load', reveal, { once: true });
+
+      // Scrolling away from the top hides the portrait with the same effect; back at the top it returns.
+      window.addEventListener('scroll', () => {
+        if (!away && window.scrollY > 80) {
+          away = true;
+          const hide = () => { if (away) smallPortrait.classList.add('is-away'); };
+          if (instant) hide();
+          else playSmall({ reverse: true, onDone: hide });
+        } else if (away && window.scrollY < 40) {
+          away = false;
+          smallPortrait.classList.remove('is-away');
+          playSmall();
+        }
+      }, { passive: true });
     }
 
     const trigger = document.querySelector('.home-about-primary') || document.querySelector('[data-home-portrait-trigger]');
