@@ -48,24 +48,8 @@
       "type": "image"
     },
     {
-      "name": "stffbos-1",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-1.jpg",
-      "columns": "2",
-      "start": "auto",
-      "new_row": false,
-      "type": "image"
-    },
-    {
       "name": "stffbos-3",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-3.jpg",
-      "columns": "2",
-      "start": "auto",
-      "new_row": false,
-      "type": "image"
-    },
-    {
-      "name": "stffbos-7",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-7.jpg",
       "columns": "2",
       "start": "auto",
       "new_row": false,
@@ -128,14 +112,6 @@
       "type": "image"
     },
     {
-      "name": "stffbos-11",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-11.jpg",
-      "columns": "3",
-      "start": "auto",
-      "new_row": false,
-      "type": "image"
-    },
-    {
       "name": "Project video",
       "type": "video"
     },
@@ -156,22 +132,6 @@
       "type": "image"
     },
     {
-      "name": "STFF insta-3",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-3.webp",
-      "columns": "2",
-      "start": "2",
-      "new_row": true,
-      "type": "image"
-    },
-    {
-      "name": "STFF insta",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta.webp",
-      "columns": "3",
-      "start": "auto",
-      "new_row": false,
-      "type": "image"
-    },
-    {
       "name": "STFF insta-2",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-2.webp",
       "columns": "3",
@@ -183,14 +143,6 @@
       "name": "STFF insta-10",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-10.webp",
       "columns": "6",
-      "start": "auto",
-      "new_row": true,
-      "type": "image"
-    },
-    {
-      "name": "STFF_Portfolio_13",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF_Portfolio_13.jpg",
-      "columns": "3",
       "start": "auto",
       "new_row": true,
       "type": "image"
@@ -236,27 +188,11 @@
       "type": "image"
     },
     {
-      "name": "STFF_Portfolio_17",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF_Portfolio_17.jpg",
-      "columns": "3",
-      "start": "auto",
-      "new_row": true,
-      "type": "image"
-    },
-    {
       "name": "STFF insta-8",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-8.webp",
       "columns": "2",
       "start": "auto",
       "new_row": false,
-      "type": "image"
-    },
-    {
-      "name": "STFF insta-5",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-5.webp",
-      "columns": "3",
-      "start": "auto",
-      "new_row": true,
       "type": "image"
     },
     {
@@ -279,30 +215,6 @@
       "name": "Het perron 2",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 2.jpg",
       "columns": "2",
-      "start": "2",
-      "new_row": true,
-      "type": "image"
-    },
-    {
-      "name": "Het perron 3",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 3.jpg",
-      "columns": "3",
-      "start": "auto",
-      "new_row": true,
-      "type": "image"
-    },
-    {
-      "name": "Het perron 4",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 4.jpg",
-      "columns": "3",
-      "start": "auto",
-      "new_row": false,
-      "type": "image"
-    },
-    {
-      "name": "Het perron 5",
-      "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 5.jpg",
-      "columns": "4",
       "start": "2",
       "new_row": true,
       "type": "image"
