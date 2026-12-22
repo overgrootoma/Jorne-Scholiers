@@ -1767,9 +1767,9 @@
   const setupHomeProjectPreviews = () => {
     const links = Array.from(document.querySelectorAll('[data-home-project]'));
     if (!links.length) return;
-    const hoverPreview = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const touchPreview = window.matchMedia('(hover: none), (pointer: coarse)');
-    if (!hoverPreview.matches || touchPreview.matches) return;
+    // Phones, touch screens and narrow windows (same query as the mobile homepage in style.css):
+    // the previews follow the scroll position. Elsewhere they follow the mouse.
+    const scrollMode = window.matchMedia('(max-width: 900px), (hover: none), (pointer: coarse)');
 
     let activeLink = null;
     let activePreview = null;
@@ -1851,6 +1851,7 @@
 
     // Warm up the first image of every project once the page has loaded.
     window.addEventListener('load', () => {
+      if (scrollMode.matches) return; // there, images load as you get close (see updateFromScroll)
       const warmUp = () => links.forEach((link) => {
         const preview = document.querySelector(`[data-home-preview="${CSS.escape(link.dataset.homeProject)}"]`);
         const first = preview?.querySelector('img');
@@ -1906,14 +1907,61 @@
       leaveTimer = window.setTimeout(deactivate, leaveDelay);
     };
 
+    const onHover = (callback) => () => { if (!scrollMode.matches) callback(); };
     links.forEach((link) => {
-      link.addEventListener('pointerenter', () => scheduleActivate(link));
-      link.addEventListener('pointerleave', scheduleDeactivate);
-      link.addEventListener('focus', () => { clearTimers(); activate(link); });
-      link.addEventListener('blur', scheduleDeactivate);
+      link.addEventListener('pointerenter', onHover(() => scheduleActivate(link)));
+      link.addEventListener('pointerleave', onHover(scheduleDeactivate));
+      link.addEventListener('focus', onHover(() => { clearTimers(); activate(link); }));
+      link.addEventListener('blur', onHover(scheduleDeactivate));
     });
 
+    // Mobile: the project in the middle of the screen opens as the full background.
+    let scrollTarget = null;
+    const updateFromScroll = () => {
+      if (!scrollMode.matches) return;
+      const middle = window.innerHeight / 2;
+      let target = null;
+      links.forEach((link) => {
+        const rect = link.getBoundingClientRect();
+        if (rect.top <= middle && rect.bottom > middle) target = link;
+        // One screen ahead: put the preview on the page, so its images are loaded in time.
+        if (rect.top < window.innerHeight * 1.5 && rect.bottom > -window.innerHeight / 2) {
+          link.parentElement.querySelector('.home-project-preview')?.classList.add('is-near');
+        }
+      });
+      if (target === scrollTarget) return;
+      scrollTarget = target;
+      clearTimers();
+      // The short wait skips projects that only fly past during a fast scroll.
+      if (target) enterTimer = window.setTimeout(() => activate(target), enterDelay);
+      else leaveTimer = window.setTimeout(deactivate, enterDelay);
+    };
+    let scrollFrame = null;
+    const requestScrollUpdate = () => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = null;
+        updateFromScroll();
+      });
+    };
+    window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+    window.addEventListener('resize', requestScrollUpdate);
+    scrollMode.addEventListener('change', () => {
+      clearTimers();
+      deactivate();
+      scrollTarget = null;
+      requestScrollUpdate();
+    });
+    requestScrollUpdate();
+
     window.addEventListener('pagehide', stopRotation);
+    // Back from a project page (restored from the browser's cache): start the image cycle again.
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted || !scrollMode.matches) return;
+      deactivate();
+      scrollTarget = null;
+      requestScrollUpdate();
+    });
   };
 
   // The portrait "forms" itself: a threshold of the photo is used as its mask and goes from

@@ -348,7 +348,7 @@ function projectIndexImagePath(project) {
   return previewImagePath(project);
 }
 
-// Image on the Projects overview (and the mobile homepage): the cut-out "overview image" from the
+// Image on the Projects overview: the cut-out "overview image" from the
 // CMS, or the cover when there is none.
 function overviewImagePath(project) {
   const overviewImage = project.pageConfig?.overview_image;
@@ -680,9 +680,6 @@ function renderHome(projects, homepageProfile) {
       <div class="home-project-preview" data-home-preview="${escapeHtml(project.slug)}" aria-hidden="true">
         ${images}
       </div>
-      <a class="home-project-mobile-image" href="${page}" tabindex="-1" aria-hidden="true">
-        <img src="${escapeHtml(overviewImagePath(project))}" alt=""${rootImageDimensionAttributes(overviewImagePath(project))} loading="lazy" decoding="async">
-      </a>
     </li>`;
   }).join('\n');
 

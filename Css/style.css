@@ -5299,24 +5299,6 @@ body.home-preview-active .home-archive-link {
   body.page-detail .project-information.is-collapsed:not(.project-information--has-files) {
     display: none !important;
   }
-
-  body.page-home .home-about-columns {
-    display: flex;
-    flex-direction: column;
-  }
-
-  body.page-home .home-about-primary {
-    display: contents;
-  }
-
-  body.page-home .home-about-secondary {
-    order: 2;
-  }
-
-  body.page-home .home-profile-links {
-    order: 3;
-    margin-top: 34px;
-  }
 }
 
 /* Final homepage type weights: titles and everything else. */
@@ -6627,13 +6609,6 @@ body.page-detail main.page-detail--showreel .project-intro {
   object-position: center bottom;
 }
 
-/* Projects overview: 4 per row on desktop, so every project is shown a bit larger. */
-@media (min-width: 901px) {
-  .page-project-overview .project-overview-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* Footer: on every page except the homepage (hidden there above); on project pages right under
    the previous/next arrows, without its own background. */
 
@@ -6645,34 +6620,6 @@ body.page-detail .site-footer,
 body.page-detail .site-footer.is-visible {
   margin-top: 0 !important;
   background: transparent !important;
-}
-
-/* Homepage on phones: the same (cut-out) images as the Projects overview, shown whole.
-   On desktop the hover previews stay as they are. */
-.home-project-mobile-image {
-  display: none;
-}
-
-@media (max-width: 900px), (hover: none), (pointer: coarse) {
-  body.page-home .home-project-preview {
-    display: none !important;
-  }
-
-  body.page-home .home-project-mobile-image {
-    display: flex;
-    justify-self: end;
-    align-items: center;
-    justify-content: center;
-    width: 46vw;
-    aspect-ratio: 4 / 3;
-  }
-
-  body.page-home .home-project-mobile-image img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
 }
 
 /* YouTube video placed between the project images (CMS block "YouTube video"): full width. */
@@ -6832,7 +6779,8 @@ body.page-detail .detail-gallery-text .detail-gallery-text__body p {
    letter is pure black or pure white (never a grey that disappears into a mid-grey background).
    The black/white map is made in site.js (canvas), so it looks the same in every browser. */
 .page-project-overview .project-overview-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* As many per row as fit: 3 on a laptop, 4 from about 1760px, 5 from 2200px, and so on. */
+  grid-template-columns: repeat(auto-fill, minmax(min(440px, 33.3%), 1fr));
   gap: 0;
   margin-right: calc(-1 * clamp(20px, 3vw, 48px));
   margin-left: calc(-1 * clamp(20px, 3vw, 48px));
@@ -6879,9 +6827,9 @@ body.page-detail .detail-gallery-text .detail-gallery-text__body p {
 }
 
 @media (max-width: 900px) {
-  /* Phones: one image per row, so the text inside it stays readable. */
+  /* Phones: two images per row. */
   .page-project-overview .project-overview-list {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-right: -14px;
     margin-left: -14px;
   }
@@ -6958,5 +6906,219 @@ body.page-archive .archive-rail {
   .image-lightbox.video-lightbox video {
     max-width: calc(100vw - 68px);
     max-height: calc(100dvh - 96px);
+  }
+}
+
+/* Projects overview: uses the full width of the screen, also on large monitors. */
+main.page-project-overview {
+  max-width: none;
+}
+
+/* Projects overview on phones: name and one-liner always visible. The images are small here, so the
+   name gets its own strip above the image (always readable); the one-liner keeps the image effect. */
+@media (max-width: 900px) {
+  .page-project-overview :is(.project-overview-label, .project-overview-summary) {
+    opacity: 1;
+  }
+
+  .page-project-overview .project-overview-item {
+    padding-top: 3.2rem;
+  }
+
+  .page-project-overview .project-overview-image {
+    aspect-ratio: 1;
+  }
+
+  .page-project-overview .project-overview-label,
+  .page-project-overview .project-overview-label * {
+    color: var(--black) !important;
+    background: none !important;
+  }
+
+  .page-project-overview .project-overview-summary {
+    top: 3.2rem; /* same box as the image, so the black/white map lines up */
+    font-size: 0.68rem;
+    line-height: 1.3;
+  }
+}
+
+/* ---------- Mobile homepage ----------
+   Order: About (with the links), Projects, Archive, Exhibitions, Experience, Education, with a lot of
+   space between the parts. While scrolling, the project in the middle of the screen opens as the
+   full background (setupHomeProjectPreviews in site.js). */
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  body.page-home main.page-home.home-exhibition {
+    --home-section-gap: 128px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--home-section-gap);
+    padding-bottom: var(--home-section-gap);
+  }
+
+  /* The About column and the other lists become separate parts, so Projects can sit between them. */
+  body.page-home .home-information,
+  body.page-home .home-about-columns {
+    display: contents;
+  }
+
+  body.page-home .home-about-primary { order: 1; }
+  body.page-home .home-project-index { order: 2; }
+  body.page-home .home-exhibition .home-archive-link { order: 3; }
+  body.page-home .home-about-secondary { order: 4; }
+
+  body.page-home .home-experience,
+  body.page-home .home-education {
+    margin-top: var(--home-section-gap) !important;
+  }
+
+  body.page-home .home-about-portrait {
+    margin: 0 0 14px;
+  }
+
+  /* Links right under the About text: social media first, then e-mail and phone number. */
+  body.page-home .home-profile-links {
+    margin-top: 20px;
+  }
+
+  body.page-home .home-profile-links ul {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  body.page-home .home-profile-links .home-link-spacer {
+    display: none;
+  }
+
+  body.page-home .home-profile-links li:has(a[href^="mailto:"]),
+  body.page-home .home-profile-links li:has(a[href^="tel:"]) {
+    order: 1;
+  }
+
+  /* Archive: a plain title, like the others. */
+  body.page-home .home-exhibition .home-archive-link {
+    padding: 0;
+    color: var(--black) !important;
+    background: none !important;
+  }
+
+  /* "Projects" opens the overview. */
+  .page-home .home-exhibition .home-projects-heading a {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  /* Every project is one large button: the full screen width. */
+  body.page-home .home-project-index ol {
+    gap: 0;
+    margin-inline: -14px;
+  }
+
+  body.page-home .home-project-index li {
+    display: block;
+  }
+
+  .page-home .home-exhibition .home-project-link {
+    box-sizing: border-box;
+    align-content: center;
+    width: 100%;
+    min-height: min(34.5vw, 220px);
+    margin: 0;
+    padding: 0 14px;
+    background: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The blue bar behind the title of the open project, as on desktop. */
+  .page-home .home-exhibition .home-project-link::before {
+    content: "";
+    grid-row: 1;
+    grid-column: 1 / -1;
+    align-self: stretch;
+    z-index: -1;
+    margin: -7px;
+    background: var(--accent-blue);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 380ms var(--ease-soft);
+  }
+
+  .page-home .home-exhibition .home-project-link.is-active::before {
+    clip-path: inset(0);
+  }
+
+  .page-home .home-exhibition .home-project-link > small {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .page-home .home-exhibition .home-project-link > span {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  body.page-home.home-preview-active .home-exhibition .home-project-link,
+  body.page-home.home-preview-active .home-exhibition .home-project-link * {
+    color: var(--white) !important;
+  }
+
+  /* The image of the open project fills the screen. */
+  body.page-home .home-project-preview {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: none;
+    justify-self: stretch;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    aspect-ratio: auto;
+    background: var(--bg);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 700ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 700ms;
+  }
+
+  body.page-home .home-project-preview.is-near {
+    display: block;
+  }
+
+  body.page-home .home-project-preview.is-visible {
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 560ms var(--ease-soft), visibility 0s;
+  }
+
+  body.page-home .home-project-preview.is-leaving {
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+
+  body.page-home .home-project-preview img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    object-fit: cover;
+    opacity: 0;
+    transition: none;
+  }
+
+  body.page-home .home-project-preview img.is-current {
+    opacity: 1;
+  }
+
+  /* Everything else steps back while a project is open. */
+  body.page-home .home-about-primary,
+  body.page-home .home-about-secondary,
+  body.page-home .home-projects-heading,
+  body.page-home .home-archive-link,
+  body.page-home .site-logo-slot {
+    transition: opacity 500ms var(--ease-soft), visibility 500ms var(--ease-soft);
+  }
+
+  body.page-home.home-preview-active :is(.home-about-primary, .home-about-secondary, .home-projects-heading, .home-archive-link, .site-logo-slot) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 }
