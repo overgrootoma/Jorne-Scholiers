@@ -7122,3 +7122,23 @@ main.page-project-overview {
     pointer-events: none;
   }
 }
+
+/* Archive on phones: images over the full width of the screen (the year rail is hidden there). */
+@media (max-width: 900px) {
+  body.page-archive main.page-archive {
+    padding-right: 0;
+    padding-left: 0;
+  }
+  body.page-archive .detail-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.page-archive .detail-media > figure {
+    grid-column: 1 / -1 !important;
+    width: 100%;
+  }
+
+  body.page-archive .project-back-link {
+    left: 14px;
+  }
+}

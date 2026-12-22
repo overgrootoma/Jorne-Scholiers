@@ -2212,6 +2212,8 @@
       '.project-overview-list > li',
     ].join(', ')));
     if (reduceMotion || !revealTargets.length || !('IntersectionObserver' in window)) return;
+    // Archive on phones: no fade-in per image, so the full-width images scroll by without interruption.
+    if (document.body.classList.contains('page-archive') && window.matchMedia('(max-width: 900px)').matches) return;
 
     root.classList.add('has-reveal');
     revealTargets.forEach((target) => target.classList.add('reveal'));
@@ -2339,6 +2341,19 @@
     else img.addEventListener('load', apply, { once: true });
   });
 
+  // Archive on phones: load the images a few screens ahead, so they are there when you scroll to them.
+  if (document.body.classList.contains('page-archive') && 'IntersectionObserver' in window
+    && window.matchMedia('(max-width: 900px)').matches) {
+    const loadAhead = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.loading = 'eager';
+        loadAhead.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px 300% 0px' });
+    document.querySelectorAll('.archive-entry-gallery img[loading="lazy"]').forEach((img) => loadAhead.observe(img));
+  }
+
   // Archive "gif" videos: make sure they always play (muted autoplay can be skipped by the browser,
   // e.g. when off-screen at load, after a tab switch, or in iOS Low Power Mode until the first tap).
   function setupGifVideos() {
@@ -2373,13 +2388,19 @@
             visible.add(entry.target);
             tryPlay(entry.target);
           } else {
+            // Out of view: pause, so scrolling stays smooth on phones.
             visible.delete(entry.target);
+            entry.target.pause();
           }
         });
       }, { rootMargin: '200px 0px' });
       videos.forEach((video) => observer.observe(video));
     }
-    const playAll = () => videos.forEach(tryPlay);
+    const playAll = () => {
+      videos.forEach((video) => {
+        if (visible.has(video) || !('IntersectionObserver' in window)) tryPlay(video);
+      });
+    };
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') playAll();
     });
