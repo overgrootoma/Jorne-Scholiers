@@ -4,335 +4,324 @@
   "tags": [
     "album art",
     "book",
-    "creative coding"
+    "visual identity"
   ],
   "short_title": "STFF",
   "year": 2026,
   "order": 1,
   "hidden": false,
   "folder": "2026 Sound Translations of Fungal Forms",
-  "cover": "/Projects/2026 Sound Translations of Fungal Forms/STFF_Portfolio_3.jpg",
+  "cover": "/images/cover photo's/img-3954.jpeg",
   "overview_image": "/images/cover photo's/STFF_overview.webp",
   "description": "STFF is an experimental project that uses fungi as a starting point for music creation. Without a background in music, we treated fungal growth as a bridge between ourselves and sound, translating organic forms into visual and musical compositions. Through a custom-built tool, fungal structures were transformed into audio, resulting in a visual album, an immersive installation, and a series of physical artifacts. \n\nA project together with Ruben Dejonghe",
   "photo_order": [
     "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-2.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-1.jpg",
     "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-3.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-7.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-5.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-6.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-4.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-9.jpg",
     "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-8.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-12.jpg",
+    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-9.jpg",
+    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-6.jpg",
+    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-5.jpg",
+    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-4.jpg",
     "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-10.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-11.jpg",
+    "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-12.jpg",
     "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-6.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-3.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-2.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-10.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF_Portfolio_13.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-11.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-7.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-9.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-4.webp",
     "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-12.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF_Portfolio_17.jpg",
+    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-2.webp",
+    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-9.webp",
+    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-10.webp",
+    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-11.webp",
+    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-4.webp",
+    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-7.webp",
     "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-8.webp",
-    "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-5.webp",
     "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 1.jpg",
+    "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 7.jpg",
     "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 2.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 3.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 4.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 5.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 6.jpg",
-    "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 7.jpg"
+    "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 6.jpg"
   ],
   "images": [
     {
-      "type": "image",
       "name": "stffbos-2",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-2.jpg",
       "columns": "6",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-1",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-1.jpg",
       "columns": "2",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-3",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-3.jpg",
       "columns": "2",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-7",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-7.jpg",
       "columns": "2",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-5",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-5.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-6",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-6.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-4",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-4.jpg",
       "columns": "2",
       "start": "2",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-9",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-9.jpg",
       "columns": "2",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-8",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-8.jpg",
       "columns": "4",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-12",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-12.jpg",
       "columns": "2",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-10",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-10.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "stffbos-11",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Bos/stffbos-11.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "video",
-      "name": "Project video"
+      "name": "Project video",
+      "type": "video"
     },
     {
-      "type": "text",
       "title": "Jury moment",
       "intro": "The images below were taken during our jury moment, where the installation, the visual album and the artifacts came together.\n\nWe are very happy that this project won the Jury Prize.",
       "columns": "4",
       "start": "3",
-      "new_row": true
+      "new_row": true,
+      "type": "text"
     },
     {
-      "type": "image",
       "name": "STFF insta-6",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-6.webp",
       "columns": "6",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-3",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-3.webp",
       "columns": "2",
       "start": "2",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta.webp",
       "columns": "3",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-2",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-2.webp",
       "columns": "3",
       "start": "4",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-10",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-10.webp",
       "columns": "6",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF_Portfolio_13",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF_Portfolio_13.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-11",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-11.webp",
       "columns": "3",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-7",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-7.webp",
       "columns": "4",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-9",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-9.webp",
       "columns": "2",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-4",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-4.webp",
       "columns": "3",
       "start": "4",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-12",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-12.webp",
       "columns": "4",
       "start": "2",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF_Portfolio_17",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF_Portfolio_17.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-8",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-8.webp",
       "columns": "2",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "STFF insta-5",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/STFF insta-5.webp",
       "columns": "3",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "text",
       "title": "Het Perron",
       "intro": "STFF was part of Senses, an exhibition about the senses at cultuurcentrum Het Perron in Ieper. The images below show the installation and the artifacts in the exhibition space.",
       "columns": "4",
       "start": "3",
-      "new_row": true
+      "new_row": true,
+      "type": "text"
     },
     {
-      "type": "image",
       "name": "Het perron 1",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 1.jpg",
       "columns": "6",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "Het perron 2",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 2.jpg",
       "columns": "2",
       "start": "2",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "Het perron 3",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 3.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "Het perron 4",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 4.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "Het perron 5",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 5.jpg",
       "columns": "4",
       "start": "2",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "Het perron 6",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 6.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": true
+      "new_row": true,
+      "type": "image"
     },
     {
-      "type": "image",
       "name": "Het perron 7",
       "image": "/Projects/2026 Sound Translations of Fungal Forms/Het perron/Het perron 7.jpg",
       "columns": "3",
       "start": "auto",
-      "new_row": false
+      "new_row": false,
+      "type": "image"
     }
   ],
   "homepage_images": [
