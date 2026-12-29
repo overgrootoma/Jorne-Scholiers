@@ -253,7 +253,7 @@ content:
         required: true
       - name: images
         label: Images and videos
-        description: "Drag a row to change the order. A file that you upload to the folder of this year in Media → Archive shows on the page by itself, at the top; add it here if you want to write a text, hide it or move it. To take an image off the page, use Hide (only removing the row does not take it off)."
+        description: "Drag a row to change the order. Upload new images in Media → Archive, in the folder of the year: they get a row here by themselves, at the top, after 1 to 2 minutes (reload this page). No need to add them again. To take an image off the page, use Hide (only removing the row does not take it off)."
         type: object
         list:
           collapsible:

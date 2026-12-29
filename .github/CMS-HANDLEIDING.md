@@ -180,8 +180,9 @@ rij met een klein voorbeeld (bij video's kan het CMS geen voorbeeld tonen; daar 
 - **Hide this image**: haalt het beeld van de pagina zonder het te verwijderen. Vink het uit en
   het staat er weer.
 - **Volgorde**: sleep een rij. Met **Collapse all** klap je alles dicht, dat sleept makkelijker.
-- Een beeld dat je net geüpload hebt, heeft nog geen rij. Klik **Add item** en kies het beeld als
-  je er tekst bij wil, het wil verbergen of verplaatsen.
+- Een beeld dat je net geüpload hebt, krijgt na 1 à 2 minuten vanzelf een rij, bovenaan. Herlaad
+  dan de pagina. Je hoeft het dus niet opnieuw toe te voegen met **Add item**.
+- Staat hetzelfde beeld er toch twee keer in, dan blijft er vanzelf één rij over.
 - Alleen de rij verwijderen haalt een beeld niet van de pagina: gebruik daarvoor **Hide**.
 
 (**Media → Photography** werkt op dezelfde manier, maar die pagina is voorlopig verborgen:

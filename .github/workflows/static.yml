@@ -11,7 +11,8 @@ on:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
-  contents: read
+  contents: write # to save new Archive rows, see below
+  actions: read
   pages: write
   id-token: write
 
@@ -39,6 +40,30 @@ jobs:
           node-version: 22
       - name: Build site
         run: npm run build
+      # The build gives every new file in Archive/<year>/ a row in content/archive/<year>.json.
+      # Save that, so the rows appear in Pages CMS. If somebody saved in the meantime the push is
+      # refused; the run of that newer commit then does the same.
+      - name: Save new Archive rows
+        run: |
+          if [ -n "$(git status --porcelain content/archive)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add content/archive
+            git add -u
+            git commit -m "Archive: rows for new images"
+            git push || echo "::warning::A newer commit exists; its run saves the rows."
+          fi
+      # GitHub also publishes the branch itself ("pages build and deployment"), with the pages as they
+      # were before this build. Let it finish first, so this version is the one that stays online.
+      - name: Wait for the branch deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            open=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=dynamic" --jq '[.workflow_runs[] | select(.status != "completed")] | length' || echo 0)
+            [ "$open" = "0" ] && break
+            sleep 5
+          done
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

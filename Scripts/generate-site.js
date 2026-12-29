@@ -1409,8 +1409,64 @@ function readCmsProjects() {
     .map((file) => ({ file: `content/projects/${file}`, data: readJsonFile(path.join(cmsProjectsDir, file), {}) }));
 }
 
+// Keeps content/archive/<year>.json in step with the files in Archive/<year>/, so every upload has
+// a row in the CMS to write a text. New files get a row at the top; a file that was uploaded or
+// added twice keeps one row; a row whose file moved into the year folder follows it. On GitHub the
+// deploy workflow commits the result.
+function syncCmsArchive(items) {
+  const hashes = new Map();
+  const contentKey = (file) => {
+    if (!hashes.has(file)) {
+      hashes.set(file, require('crypto').createHash('md5').update(fs.readFileSync(path.join(root, file))).digest('hex'));
+    }
+    return hashes.get(file);
+  };
+  const exists = (key) => Boolean(key) && fs.existsSync(path.join(root, key));
+  const hasText = (row) => Boolean(String(row.title || '').trim() || String(row.text || '').trim());
+
+  items.filter((item) => /^\d{4}$/.test(item.dirName)).forEach((item) => {
+    const folder = `Archive/${item.dirName}`;
+    const file = path.join(cmsArchiveDir, `${item.dirName}.json`);
+    const data = readJsonFile(file, { year: Number(item.dirName), images: [] });
+    const before = JSON.stringify(data);
+    const rows = [];
+    const seen = new Map();
+    (Array.isArray(data.images) ? data.images : []).forEach((row) => {
+      let key = cmsPathKey(row?.image);
+      if (key && !exists(key) && exists(`${folder}/${path.posix.basename(key)}`)) {
+        key = `${folder}/${path.posix.basename(key)}`;
+        row = { ...row, image: `/${key}` };
+      }
+      if (!exists(key)) {
+        if (row && hasText(row)) rows.push(row); // the file is gone, but never throw away a text
+        return;
+      }
+      const same = seen.get(contentKey(key));
+      if (same === undefined) {
+        seen.set(contentKey(key), rows.length);
+        rows.push(row);
+      } else if (hasText(row) && !hasText(rows[same])) {
+        rows[same] = row;
+      }
+    });
+    const added = [...item.images, ...item.otherFiles]
+      .filter((name) => isImage(name) || videoExts.has(path.extname(name).toLowerCase()))
+      .map((name) => `${folder}/${name}`)
+      .filter((key) => {
+        if (seen.has(contentKey(key))) return false;
+        seen.set(contentKey(key), -1);
+        return true;
+      })
+      .map((key) => ({ image: `/${key}`, title: '', text: '', hidden: false, name: '' }));
+    data.images = [...added, ...rows];
+    if (JSON.stringify(data) === before) return;
+    fs.mkdirSync(cmsArchiveDir, { recursive: true });
+    fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+  });
+  return items;
+}
+
 // Archive years edited in the CMS: the rows set the order, the text per image and what is hidden.
-// Files in the year folder without a row (e.g. just uploaded) still show, at the top of the year.
 function mergeCmsArchive(items) {
   const years = readDirSafe(cmsArchiveDir)
     .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
@@ -1421,7 +1477,6 @@ function mergeCmsArchive(items) {
         .map((row) => ({ ...row, path: cmsFilePath(row?.image, file) }))
         .filter((row) => row.path),
     }));
-  const listed = new Set(years.flatMap(({ rows }) => rows.map((row) => row.path)));
 
   years.forEach(({ year, rows }) => {
     let item = items.find((candidate) => candidate.dirName === year);
@@ -1449,16 +1504,15 @@ function mergeCmsArchive(items) {
   });
 
   items.forEach((item) => {
-    const entries = item.entries || new Map();
-    const newFile = (file) => !listed.has(`/Archive/${item.dirName}/${file}`);
+    if (!item.entries) return;
+    const { entries } = item;
     const shown = [...entries.keys()].filter((file) => !entries.get(file).hidden);
-    const gifs = Array.isArray(item.pageConfig.gif_videos) ? item.pageConfig.gif_videos : [];
-    if (item.entries) {
-      item.pageConfig.image_order = [...item.images.filter(newFile), ...gifs.filter(newFile), ...shown];
-      item.pageConfig.other_file_order = [...item.otherFiles.filter(newFile), ...shown];
-    }
-    item.images = [...item.images.filter(newFile), ...shown.filter(isImage)];
-    item.otherFiles = [...item.otherFiles.filter(newFile), ...shown.filter((file) => !isImage(file))];
+    // Other files (e.g. a PDF) have no row and always show.
+    const rest = item.otherFiles.filter((file) => !videoExts.has(path.extname(file).toLowerCase()));
+    item.pageConfig.image_order = shown;
+    item.pageConfig.other_file_order = shown;
+    item.images = shown.filter(isImage);
+    item.otherFiles = [...shown.filter((file) => !isImage(file)), ...rest];
   });
   return items.filter((item) => item.images.length || item.otherFiles.length);
 }
@@ -1654,7 +1708,7 @@ function projectPageTitle(project) {
 function buildSite() {
   const homepageProfile = readSiteContent();
   const projects = mergeCmsProjects(buildItems(projectsDir, 'projects'));
-  const archive = mergeCmsArchive(buildItems(archiveDir, 'archive'));
+  const archive = mergeCmsArchive(syncCmsArchive(buildItems(archiveDir, 'archive')));
   const photography = buildItems(photographyDir, 'photography');
 
   projects.forEach((project, index) => {
