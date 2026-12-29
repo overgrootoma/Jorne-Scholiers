@@ -897,6 +897,23 @@
     setupDrag();
   }
 
+  // Archive: the text of an image or video (set in the CMS) next to it in the large view.
+  const showLightboxCaption = (viewer, media) => {
+    const source = media.closest('figure')?.querySelector('.archive-caption');
+    let caption = viewer.querySelector('.lightbox-caption');
+    if (source && !caption) {
+      caption = document.createElement('div');
+      caption.className = 'lightbox-caption';
+      caption.setAttribute('aria-live', 'polite');
+      viewer.querySelector('.lightbox-stage').after(caption);
+    }
+    if (caption) {
+      caption.innerHTML = source ? source.innerHTML : '';
+      caption.scrollTop = 0;
+    }
+    viewer.classList.toggle('has-caption', Boolean(source));
+  };
+
   const setupLightbox = () => {
     const isDetailPage = document.body.classList.contains('page-detail');
     const isArchivePage = document.body.classList.contains('page-archive');
@@ -1206,6 +1223,7 @@
         thresholdSwap(previousRect, entryFor(previousSrc), entryFor(img.src));
       }
       resetImageTransform();
+      showLightboxCaption(lightbox, img);
       lightboxImg.src = img.src;
       lightboxImg.alt = img.alt || (isArchivePage ? 'Archive image' : 'Project image');
       lightbox.classList.add('is-visible');
@@ -2458,6 +2476,7 @@
     const showVideo = (index) => {
       viewerIndex = (index + videos.length) % videos.length;
       const source = videos[viewerIndex];
+      showLightboxCaption(viewer, source);
       bigVideo.src = source.currentSrc || source.src;
       bigVideo.setAttribute('aria-label', source.getAttribute('aria-label') || 'Archive video');
       bigVideo.addEventListener('loadedmetadata', () => {

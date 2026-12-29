@@ -7137,3 +7137,102 @@ main.page-project-overview {
     left: 14px;
   }
 }
+
+/* Archive: text per image (from the CMS), only shown in the large view. Same type as the text on
+   the project pages: title in the pixel font, text on the right in the last two of six columns. */
+.archive-caption {
+  display: none;
+}
+
+.lightbox-caption {
+  display: none;
+}
+
+.image-lightbox.has-caption .lightbox-caption {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 33.333vw;
+  max-height: calc(100dvh - 120px);
+  padding: 0 62px 0 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--black);
+  text-align: left;
+  transition: opacity 0.2s ease;
+}
+
+.image-lightbox.has-caption .lightbox-stage {
+  flex: none;
+  width: 66.667vw;
+  padding-right: 20px;
+}
+
+.image-lightbox.has-caption :is(img, video) {
+  max-width: calc(66.667vw - 74px) !important;
+}
+
+/* Zoomed in: the image can cover the whole screen, so the text steps aside. */
+.image-lightbox.is-image-zoomed .lightbox-caption {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lightbox-caption h2 {
+  margin: 0 0 14px;
+  font-family: var(--title-font);
+  font-size: clamp(1.5rem, 2.3vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lightbox-caption p {
+  max-width: 62ch;
+  margin: 0 0 0.9em;
+  font-family: var(--body-font);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  text-wrap: pretty;
+}
+
+.lightbox-caption > :last-child {
+  margin-bottom: 0;
+}
+
+/* Upright phones and tablets: the text under the image, above the arrows. */
+@media (max-width: 900px) and (orientation: portrait) {
+  .image-lightbox.has-caption {
+    flex-direction: column;
+  }
+
+  .image-lightbox.has-caption .lightbox-stage {
+    flex: 1 1 0;
+    width: 100vw;
+    height: auto;
+    min-height: 0;
+    padding: 56px 12px 16px;
+  }
+
+  .image-lightbox.has-caption :is(img, video) {
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+
+  .image-lightbox.has-caption .lightbox-caption {
+    width: 100%;
+    max-height: 32dvh;
+    margin-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding: 0 12px;
+  }
+
+  .lightbox-caption h2 {
+    margin-bottom: 8px;
+    font-size: 1.15rem;
+  }
+}

@@ -28,8 +28,10 @@ const palette = ['#0000FF'];
 // Editable content (also through Pages CMS, see .pages.yml):
 // - content/site.json           homepage information columns
 // - content/projects/*.json     one file per project: title, order, text, images, ...
+// - content/archive/*.json      one file per Archive year: order, texts and hidden images
 const contentDir = path.join(root, 'content');
 const cmsProjectsDir = path.join(contentDir, 'projects');
+const cmsArchiveDir = path.join(contentDir, 'archive');
 
 const mediaSizeOverrides = {
   projects: {
@@ -734,7 +736,20 @@ function railTextColor(accent) {
 }
 
 function collectionPreviewPath(baseDirName, item) {
-  return item.images[0] ? toUrlPath(baseDirName, item.dirName, item.images[0]) : '';
+  return item.images[0] ? toUrlPath(...collectionFileParts(baseDirName, item, item.images[0])) : '';
+}
+
+// Text of an archive image (CMS). Hidden on the page itself; Scripts/site.js shows it next to the
+// image in the large view.
+function archiveCaption(entry) {
+  if (!entry?.title && !entry?.text) return '';
+  return `
+        <div class="archive-caption" hidden>${entry.title ? `<h2>${escapeHtml(entry.title)}</h2>` : ''}${textToHtml(entry.text)}</div>`;
+}
+
+// Path of a file in a year folder; files picked in the CMS can also sit elsewhere ("/Archive/...").
+function collectionFileParts(baseDirName, item, file) {
+  return file.startsWith('/') ? file.slice(1).split('/') : [baseDirName, item.dirName, file];
 }
 
 function renderCollectionIndex(items, {
@@ -773,7 +788,8 @@ function renderCollectionIndex(items, {
       const orderedOtherFiles = orderFilesByPreference(item.otherFiles.filter((file) => !gifVideos.has(file)), item.pageConfig?.other_file_order);
       const gallery = orderedImages
         .map((file, idx) => {
-          const src = toUrlPath(baseDirName, item.dirName, file);
+          const src = toUrlPath(...collectionFileParts(baseDirName, item, file));
+          const entry = item.entries?.get(file);
           if (gifVideos.has(file)) {
             const videoSpan = resolveMediaSpan({
               type: collectionType,
@@ -786,11 +802,11 @@ function renderCollectionIndex(items, {
             return `
       <figure data-span="${videoSpan}" class="media-gif">
         <div class="media-frame">
-          <video src="${src}" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="${escapeHtml(item.title)} video"></video>
-        </div>
+          <video src="${src}" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="${escapeHtml(entry?.title || `${item.title} video`)}"></video>
+        </div>${archiveCaption(entry)}
       </figure>`;
           }
-          const orientation = imageOrientation(path.join(root, baseDirName, item.dirName, file));
+          const orientation = imageOrientation(path.join(root, ...collectionFileParts(baseDirName, item, file)));
           const span = resolveMediaSpan({
             type: collectionType,
             dirName: item.dirName,
@@ -800,12 +816,12 @@ function renderCollectionIndex(items, {
             fallback: imageSpanForOrientation(orientation),
           });
           const orientationAttr = orientation ? ` data-orientation="${orientation}"` : '';
-          const dimensions = imageDimensionAttributes(path.join(root, baseDirName, item.dirName, file));
+          const dimensions = imageDimensionAttributes(path.join(root, ...collectionFileParts(baseDirName, item, file)));
           return `
       <figure data-span="${span}"${orientationAttr}>
         <div class="media-frame">
-          <img src="${src}" alt="${escapeHtml(item.title)} image ${idx + 1}"${dimensions} loading="lazy" decoding="async">
-        </div>
+          <img src="${src}" alt="${escapeHtml(entry?.title || `${item.title} image ${idx + 1}`)}"${dimensions} loading="lazy" decoding="async">
+        </div>${archiveCaption(entry)}
       </figure>`;
         })
         .join('\n');
@@ -814,7 +830,8 @@ function renderCollectionIndex(items, {
       const downloadLinks = [];
 
       orderedOtherFiles.forEach((file) => {
-        const href = toUrlPath(baseDirName, item.dirName, file);
+        const href = toUrlPath(...collectionFileParts(baseDirName, item, file));
+        const entry = item.entries?.get(file);
         const ext = path.extname(file).toLowerCase();
         const span = resolveMediaSpan({
           type: collectionType,
@@ -841,7 +858,8 @@ function renderCollectionIndex(items, {
           <video class="media-embed media-embed--video" controls preload="metadata">
             <source src="${href}" type="video/${ext.replace('.', '')}">
           </video>
-        </div>
+        </div>${entry?.title || entry?.text ? `
+        <figcaption class="media-caption">${entry.title ? `<strong>${escapeHtml(entry.title)}</strong>` : ''}${textToHtml(entry.text)}</figcaption>` : ''}
       </figure>`);
           return;
         }
@@ -1391,6 +1409,60 @@ function readCmsProjects() {
     .map((file) => ({ file: `content/projects/${file}`, data: readJsonFile(path.join(cmsProjectsDir, file), {}) }));
 }
 
+// Archive years edited in the CMS: the rows set the order, the text per image and what is hidden.
+// Files in the year folder without a row (e.g. just uploaded) still show, at the top of the year.
+function mergeCmsArchive(items) {
+  const years = readDirSafe(cmsArchiveDir)
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+    .map((entry) => ({ file: `content/archive/${entry.name}`, data: readJsonFile(path.join(cmsArchiveDir, entry.name), {}) }))
+    .map(({ file, data }) => ({
+      year: String(data.year || path.basename(file, '.json')),
+      rows: (Array.isArray(data.images) ? data.images : [])
+        .map((row) => ({ ...row, path: cmsFilePath(row?.image, file) }))
+        .filter((row) => row.path),
+    }));
+  const listed = new Set(years.flatMap(({ rows }) => rows.map((row) => row.path)));
+
+  years.forEach(({ year, rows }) => {
+    let item = items.find((candidate) => candidate.dirName === year);
+    if (!item) {
+      const parsed = parseFolderName(year);
+      item = {
+        dirName: year, title: year, year: parsed.year, index: 0, slug: slugify(`${parsed.year || '0000'}-0-${year}`), images: [], otherFiles: [], pageConfig: {},
+      };
+      items.push(item);
+    }
+    const folder = `/Archive/${item.dirName}/`;
+    const entries = new Map();
+    rows.forEach((row) => {
+      const key = row.path.startsWith(folder) ? row.path.slice(folder.length) : row.path;
+      if (!entries.has(key)) {
+        entries.set(key, {
+          title: typeof row.title === 'string' ? row.title.trim() : '',
+          text: typeof row.text === 'string' ? row.text.trim() : '',
+          hidden: row.hidden === true,
+        });
+      }
+    });
+    item.entries = entries;
+    item.pageConfig = { ...item.pageConfig, image_order: undefined, other_file_order: undefined };
+  });
+
+  items.forEach((item) => {
+    const entries = item.entries || new Map();
+    const newFile = (file) => !listed.has(`/Archive/${item.dirName}/${file}`);
+    const shown = [...entries.keys()].filter((file) => !entries.get(file).hidden);
+    const gifs = Array.isArray(item.pageConfig.gif_videos) ? item.pageConfig.gif_videos : [];
+    if (item.entries) {
+      item.pageConfig.image_order = [...item.images.filter(newFile), ...gifs.filter(newFile), ...shown];
+      item.pageConfig.other_file_order = [...item.otherFiles.filter(newFile), ...shown];
+    }
+    item.images = [...item.images.filter(newFile), ...shown.filter(isImage)];
+    item.otherFiles = [...item.otherFiles.filter(newFile), ...shown.filter((file) => !isImage(file))];
+  });
+  return items.filter((item) => item.images.length || item.otherFiles.length);
+}
+
 function cmsPathKey(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
   let cleaned = value.trim().split(/[?#]/)[0];
@@ -1582,7 +1654,7 @@ function projectPageTitle(project) {
 function buildSite() {
   const homepageProfile = readSiteContent();
   const projects = mergeCmsProjects(buildItems(projectsDir, 'projects'));
-  const archive = buildItems(archiveDir, 'archive');
+  const archive = mergeCmsArchive(buildItems(archiveDir, 'archive'));
   const photography = buildItems(photographyDir, 'photography');
 
   projects.forEach((project, index) => {

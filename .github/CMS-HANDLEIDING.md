@@ -17,7 +17,7 @@ Twee plekken om te werken:
    (GitHub vraagt dit de eerste keer; kies "Only select repositories").
 3. Open de repository en kies de branch **main**.
 
-Links zie je nu: **Projects**, **Homepage information** en **Media** (met de mappen
+Links zie je nu: **Projects**, **Archive**, **Homepage information** en **Media** (met de mappen
 Project images, Archive, Cover and overview images en Photography).
 
 ## 2. Een nieuw project toevoegen
@@ -164,13 +164,25 @@ Per project kan je in het CMS nog drie dingen invullen (alles is optioneel):
 - **alt text** per foto: een korte beschrijving van wat erop staat. Helpt Google Afbeeldingen
   en mensen met een schermlezer.
 
-## 9. Foto's in het Archive
+## 9. Het Archive
 
-Hier hoef je niets in te vullen: alles wat in de map staat, komt op de site.
+**Beelden toevoegen:** ga naar **Media → Archive**, open de map van het jaar (bv. `2026`) en klik
+**Upload**. Alles in die map komt vanzelf op de site, bovenaan dat jaar. Nieuw jaar? Maak een
+nieuwe map, bv. `2027`.
 
-1. Ga naar **Media → Archive**.
-2. Open de map van het jaar (bv. `2026`) en klik **Upload**.
-3. Nieuw jaar? Maak een nieuwe map, bv. `2027`.
+**Uitleg, volgorde en verbergen:** ga links naar **Archive** en open het jaar. Elk beeld is een
+rij met een klein voorbeeld (bij video's kan het CMS geen voorbeeld tonen; daar staat een
+**Short name** bij).
+
+- **Title** en **Text**: verschijnen naast het beeld als iemand erop klikt en het groot bekijkt
+  (op een telefoon eronder). Allebei optioneel. Eén enter = nieuwe regel, een lege regel = nieuwe
+  alinea.
+- **Hide this image**: haalt het beeld van de pagina zonder het te verwijderen. Vink het uit en
+  het staat er weer.
+- **Volgorde**: sleep een rij. Met **Collapse all** klap je alles dicht, dat sleept makkelijker.
+- Een beeld dat je net geüpload hebt, heeft nog geen rij. Klik **Add item** en kies het beeld als
+  je er tekst bij wil, het wil verbergen of verplaatsen.
+- Alleen de rij verwijderen haalt een beeld niet van de pagina: gebruik daarvoor **Hide**.
 
 (**Media → Photography** werkt op dezelfde manier, maar die pagina is voorlopig verborgen:
 niets op de site linkt ernaar.)
@@ -210,6 +222,7 @@ Het CMS maakt commits op GitHub. Doe daarom in VS Code **altijd eerst `git pull`
 Waar alles staat:
 
 - `content/projects/*.json`: één bestand per project (dit bewerken het CMS en de layout-editor)
+- `content/archive/*.json`: één bestand per jaar van het Archive (volgorde, teksten, verborgen beelden)
 - `content/site.json`: de homepage-info
 - `Projects/<map>/page.json`: extra instellingen van de oudere projecten (bv. het raster onderaan Isolation)
 - `.pages.yml`: de instellingen van het CMS zelf

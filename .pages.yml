@@ -233,6 +233,57 @@ content:
         description: One or two sentences shown under the title in Google (max. ~155 characters). Empty = the start of the text.
         type: text
 
+  - name: archive
+    label: Archive
+    type: collection
+    path: content/archive
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [year]
+      primary: year
+      sort: [year]
+      default:
+        sort: year
+        order: desc
+    fields:
+      - name: year
+        label: Year
+        type: number
+        required: true
+      - name: images
+        label: Images and videos
+        description: "Drag a row to change the order. A file that you upload to the folder of this year in Media → Archive shows on the page by itself, at the top; add it here if you want to write a text, hide it or move it. To take an image off the page, use Hide (only removing the row does not take it off)."
+        type: object
+        list:
+          collapsible:
+            collapsed: false
+            summary: "{index}.  {name}  {title}  ·  {image}  ·  hidden: {hidden}"
+        fields:
+          - name: image
+            label: Image or video
+            type: image
+            required: true
+            options:
+              media: archive
+          - name: title
+            label: Title (optional)
+            description: Shown above the text, in the pixel font.
+            type: string
+          - name: text
+            label: Text (optional)
+            description: A short explanation, shown next to the image when a visitor opens it large. One enter = new line, an empty line = new paragraph.
+            type: text
+          - name: hidden
+            label: Hide this image
+            description: Takes the image off the Archive page without deleting it.
+            type: boolean
+            default: false
+          - name: name
+            label: Short name (only for you)
+            description: Not shown on the site. Handy to recognise a row, mostly for videos, because the CMS cannot show a preview of those.
+            type: string
+
   - name: site
     label: Homepage information
     type: file
