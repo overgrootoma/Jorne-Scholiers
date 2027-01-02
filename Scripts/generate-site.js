@@ -522,6 +522,7 @@ function renderHead({
   pageType = 'website',
   schema = null,
   noIndex = false,
+  bodyClass = '',
 }) {
   const canonicalUrl = absoluteUrl(canonicalFile);
   const socialImage = absoluteUrl(image);
@@ -583,7 +584,7 @@ function renderHead({
     } catch (err) {}
   </script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-  <script type="module" src="${assetUrl('Scripts/logo3d.js')}"></script>
+  <script type="module" src="${assetUrl(bodyClass === 'page-home' ? 'Scripts/bg3d.js' : 'Scripts/logo3d.js')}"></script>
   <link rel="stylesheet" href="${assetUrl('Css/style.css')}">${structuredData}
 </head>`;
 }
@@ -1289,8 +1290,8 @@ function renderLogoSlot() {
 
 function renderLayout({ title, description, fileName, canonicalFile, image, imageAlt, pageType, schema, noIndex, bodyClass, main }) {
   const accessibleMain = main.replace('<main', '<main id="main-content"');
-  return `${renderHead({ title, description, fileName, canonicalFile, image, imageAlt, pageType, schema, noIndex })}
-<body class="${bodyClass}">
+  return `${renderHead({ title, description, fileName, canonicalFile, image, imageAlt, pageType, schema, noIndex, bodyClass })}
+<body class="${bodyClass}">${bodyClass === 'page-home' ? '\n  <canvas class="home-bg-canvas" aria-hidden="true"></canvas>' : ''}
   ${renderLogoSlot()}
   ${accessibleMain}
   ${renderFooter()}

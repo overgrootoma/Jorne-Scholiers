@@ -7119,3 +7119,79 @@ main.page-project-overview {
 .lightbox-caption a:is(:hover, :focus-visible) {
   color: var(--accent-blue);
 }
+
+/* Homepage: the 3D logo big and light grey in the middle, behind the content (Scripts/bg3d.js).
+   It turns toward the mouse. Multiply keeps its lines dark on any background, also black above
+   the blue page transition. */
+.home-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
+  transition: opacity 900ms ease;
+}
+
+body.has-3d-background .home-bg-canvas {
+  opacity: 0.2;
+}
+
+/* The corner logo is not shown on the homepage (the logo lives in the background there);
+   the content starts at the top. */
+body.page-home .site-logo-slot {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.page-home {
+  --site-logo-height: 0px !important;
+  --site-logo-offset-y: 0px !important;
+}
+
+/* Leaving the homepage: the page turns blue, the logo comes forward above the blue and glides to the corner. */
+body.page-home main.home-exhibition,
+body.page-home .home-archive-link {
+  transition: opacity 450ms ease;
+}
+
+body.page-home.is-leaving main.home-exhibition,
+body.page-home.is-leaving .home-archive-link {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.page-home.is-leaving .home-bg-canvas {
+  opacity: 1;
+  z-index: 10001;
+  transition: opacity 400ms ease;
+}
+
+/* Arriving on the homepage: the logo is already in the middle above the blue, and fades to light grey as the blue opens. */
+html.swoosh-in body.page-home .home-bg-canvas {
+  opacity: 1;
+  z-index: 10001;
+  transition: none;
+}
+
+html.swoosh-in.swoosh-out body.page-home .home-bg-canvas {
+  opacity: 0.2;
+  transition: opacity 600ms ease;
+}
+
+/* During the blue page transition the corner logo stays black (multiply instead of the inverted difference look). */
+html.swoosh-leaving .site-logo-slot,
+html.swoosh-in .site-logo-slot {
+  mix-blend-mode: multiply;
+}
+
+html.swoosh-leaving .site-logo-slot img,
+html.swoosh-leaving .site-logo-canvas,
+html.swoosh-in .site-logo-slot img,
+html.swoosh-in .site-logo-canvas {
+  filter: none;
+}

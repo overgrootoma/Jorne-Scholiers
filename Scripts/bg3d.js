@@ -1,4 +1,4 @@
-// PREVIEW: the 3D logo (images/3d-logo.glb) as a big, light grey background on the homepage.
+// The 3D logo (images/3d-logo.glb) as a big, light grey background on the homepage.
 // It stays in the middle and reacts to the mouse like a real object: it turns and tilts toward
 // the pointer with a little weight and overshoot, leans slightly along, and the surface gives way
 // softly where the pointer is. It breathes very slowly on its own.
