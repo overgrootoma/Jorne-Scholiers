@@ -56,7 +56,7 @@ content:
         required: true
       - name: one_liner
         label: One-liner
-        description: A very short line on what it is, e.g. "Book of generative images" or "Magazine design". Shown inside the image on the Projects overview (when you hover it; always on phones). On the project page it is only shown when the project has no tags.
+        description: A very short line on what it is, e.g. "Book of generative images" or "Magazine design". Shown on the project page when the project has no tags.
         type: string
       - name: tags
         label: Tags (blue blocks)
@@ -102,7 +102,7 @@ content:
           media: covers
       - name: overview_image
         label: Overview image (Projects overview)
-        description: The image of this project on the Projects overview and on the homepage on phones. The tiles are 4:3 and touch each other; the image is shown whole (never cropped), resting on the bottom edge. A photo and a cut-out (PNG/WebP without background) both work. The year, name and one-liner appear on top of it in black or white letters. Upload it in Media → Cover and overview images. Empty = the cover image.
+        description: The photo of this project on the Projects overview. It fills the whole tile (4:3 on a computer, square on phones), so the edges can be cropped. Use a full photo, not a cut-out without background; about 1600 px wide is enough. The name of the project is shown large in the middle. Upload it in Media → Cover and overview images. Empty = the cover image.
         type: image
         options:
           media: covers

@@ -350,8 +350,8 @@ function projectIndexImagePath(project) {
   return previewImagePath(project);
 }
 
-// Image on the Projects overview: the cut-out "overview image" from the
-// CMS, or the cover when there is none.
+// Photo that fills the tile on the Projects overview: the "overview image"
+// from the CMS, or the cover when there is none.
 function overviewImagePath(project) {
   const overviewImage = project.pageConfig?.overview_image;
   if (overviewImage && rootImageDimensionAttributes(overviewImage)) return overviewImage;
@@ -955,11 +955,7 @@ function renderProjectOverview(projects) {
     return `<li>
       <a class="project-overview-item" href="project-${project.slug}.html">
         <span class="project-overview-image"><img src="${escapeHtml(image)}" alt="Preview of ${escapeHtml(title)} by Jorne Scholiers"${dimensions}${loading} decoding="async"></span>
-        <span class="project-overview-label">
-          <small>${escapeHtml(project.year || '')}</small>
-          <span>${escapeHtml(title)}</span>
-        </span>
-        ${project.oneLiner ? `<span class="project-overview-summary">${escapeHtml(project.oneLiner)}</span>` : ''}
+        <span class="project-overview-name">${escapeHtml(title)}</span>
       </a>
     </li>`;
   }).join('\n');
@@ -1596,7 +1592,7 @@ function applyCmsProject(item, data, file) {
     if (!pageConfig.preview_image) pageConfig.preview_image = pageConfig.index_image;
   }
 
-  // Cut-out image (PNG/WebP without background) for the Projects overview page only.
+  // Photo for the Projects overview page only.
   const overviewImage = cmsFilePath(data.overview_image, `${file} overview image`);
   if (overviewImage) pageConfig.overview_image = toUrlPath(...overviewImage.slice(1).split('/'));
 
