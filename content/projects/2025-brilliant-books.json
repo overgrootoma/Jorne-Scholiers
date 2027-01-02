@@ -7,6 +7,8 @@
   ],
   "year": 2025,
   "order": 3,
+  "show_on_homepage": true,
+  "show_in_overview": true,
   "hidden": false,
   "folder": "2025 BrilliantBooks",
   "cover": "/images/cover photo's/Brilliant_Books.webp",

@@ -1565,6 +1565,9 @@ function applyCmsProject(item, data, file) {
   const order = Number(data.order);
   item.order = Number.isFinite(order) && data.order !== '' && data.order !== null ? order : Infinity;
   if (typeof data.description === 'string' && data.description.trim()) item.description = data.description.trim();
+  // Two separate CMS switches. Only an explicit "off" hides, so files without them keep showing.
+  item.onHomepage = data.show_on_homepage !== false;
+  item.inOverview = data.show_in_overview !== false;
   const keywords = stringList(data.keywords);
   if (keywords.length) item.keywords = keywords;
   if (typeof data.one_liner === 'string' && data.one_liner.trim()) item.oneLiner = data.one_liner.trim();
@@ -1711,6 +1714,11 @@ function buildSite() {
   const archive = mergeCmsArchive(syncCmsArchive(buildItems(archiveDir, 'archive')));
   const photography = buildItems(photographyDir, 'photography');
 
+  const homeProjects = projects.filter((project) => project.onHomepage !== false);
+  const overviewProjects = projects.filter((project) => project.inOverview !== false);
+  // Projects on neither page keep their own page, but only for people who have the link.
+  const listedProjects = projects.filter((project) => homeProjects.includes(project) || overviewProjects.includes(project));
+
   projects.forEach((project, index) => {
     project.accent = palette[index % palette.length];
   });
@@ -1727,7 +1735,7 @@ function buildSite() {
     title: 'Jorne Scholiers — Graphic & Visual Designer in Ghent, Belgium',
     description: defaultDescription,
     fileName: '',
-    image: projects[0] ? previewImagePath(projects[0]) : defaultSocialImage,
+    image: homeProjects[0] ? previewImagePath(homeProjects[0]) : defaultSocialImage,
     imageAlt: 'Selected visual design work by Jorne Scholiers',
     schema: {
       '@graph': [
@@ -1745,7 +1753,7 @@ function buildSite() {
       ],
     },
     bodyClass: 'page-home',
-    main: renderHome(projects, homepageProfile),
+    main: renderHome(homeProjects, homepageProfile),
   });
 
   const archiveHtml = renderLayout({
@@ -1786,14 +1794,14 @@ function buildSite() {
     title: 'Projects — Graphic Design & Experimental Work | Jorne Scholiers',
     description: 'All graphic design projects by Jorne Scholiers in Ghent, Belgium: visual identities, books, posters, packaging, creative coding and experimental work.',
     fileName: 'projects.html',
-    image: projects[0] ? previewImagePath(projects[0]) : defaultSocialImage,
+    image: overviewProjects[0] ? previewImagePath(overviewProjects[0]) : defaultSocialImage,
     schema: {
       '@type': 'CollectionPage',
       name: 'Projects by Jorne Scholiers',
       url: absoluteUrl('projects.html'),
       mainEntity: {
         '@type': 'ItemList',
-        itemListElement: projects.map((project, index) => ({
+        itemListElement: overviewProjects.map((project, index) => ({
           '@type': 'ListItem',
           position: index + 1,
           url: absoluteUrl(`project-${project.slug}.html`),
@@ -1802,7 +1810,7 @@ function buildSite() {
       },
     },
     bodyClass: 'page-project-overview',
-    main: renderProjectOverview(projects),
+    main: renderProjectOverview(overviewProjects),
   });
 
   writeFile('index.html', homeHtml);
@@ -1811,9 +1819,12 @@ function buildSite() {
   writeFile('about.html', aboutHtml);
   writeFile('photography.html', photographyHtml);
 
-  projects.forEach((project, index) => {
-    const prevProject = projects[(index - 1 + projects.length) % projects.length];
-    const nextProject = projects[(index + 1) % projects.length];
+  projects.forEach((project) => {
+    const isListed = listedProjects.includes(project);
+    const navProjects = isListed ? listedProjects : [...listedProjects, project];
+    const index = navProjects.indexOf(project);
+    const prevProject = navProjects[(index - 1 + navProjects.length) % navProjects.length];
+    const nextProject = navProjects[(index + 1) % navProjects.length];
     const projectHtml = renderLayout({
       title: projectPageTitle(project),
       description: project.seoDescription || project.description || `${project.title}, a graphic design project by Jorne Scholiers in Ghent, Belgium.`,
@@ -1821,6 +1832,7 @@ function buildSite() {
       image: previewImagePath(project) || defaultSocialImage,
       imageAlt: `${project.title}, a project by Jorne Scholiers`,
       pageType: 'article',
+      noIndex: !isListed,
       schema: {
         '@type': 'CreativeWork',
         name: project.title,
@@ -1836,7 +1848,7 @@ function buildSite() {
       },
       bodyClass: 'page-detail',
       main: renderProjectPage(project, 'projects', {
-        projects,
+        projects: navProjects,
         prev: {
           href: `project-${prevProject.slug}.html`,
           title: prevProject.title,
@@ -1870,7 +1882,7 @@ function buildSite() {
     '',
     'projects.html',
     'archive.html',
-    ...projects.map((project) => `project-${project.slug}.html`),
+    ...listedProjects.map((project) => `project-${project.slug}.html`),
   ]);
 }
 

@@ -7,6 +7,8 @@
   ],
   "year": 2025,
   "order": 5,
+  "show_on_homepage": true,
+  "show_in_overview": true,
   "hidden": false,
   "folder": "2025 Colis Paris",
   "cover": "/images/cover photo's/Colis paris.webp",

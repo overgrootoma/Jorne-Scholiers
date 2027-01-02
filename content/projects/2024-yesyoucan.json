@@ -7,6 +7,8 @@
   ],
   "year": 2024,
   "order": 10,
+  "show_on_homepage": true,
+  "show_in_overview": true,
   "hidden": true,
   "folder": "2024 YesYouCan",
   "cover": "/Projects/2024 YesYouCan/JorneScholiers_OPDR06_Packshot01_DynamoEnergy.webp",

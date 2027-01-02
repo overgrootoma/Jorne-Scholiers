@@ -7,6 +7,8 @@
   ],
   "year": 2025,
   "order": 7,
+  "show_on_homepage": true,
+  "show_in_overview": true,
   "hidden": true,
   "folder": "2025 Hotel Identity",
   "cover": "/images/cover photo's/HotelIdentity.webp",
