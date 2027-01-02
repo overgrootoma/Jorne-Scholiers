@@ -742,9 +742,15 @@ function collectionPreviewPath(baseDirName, item) {
 // Text of an archive image (CMS). Hidden on the page itself; Scripts/site.js shows it next to the
 // image in the large view.
 function archiveCaption(entry) {
-  if (!entry?.title && !entry?.text) return '';
+  if (!entry?.text) return '';
   return `
-        <div class="archive-caption" hidden>${entry.title ? `<h2>${escapeHtml(entry.title)}</h2>` : ''}${archiveTextToHtml(entry.text)}</div>`;
+        <div class="archive-caption" hidden>${archiveTextToHtml(entry.text)}</div>`;
+}
+
+// The text as a description for Google and screen readers (links without their address).
+function archiveAlt(entry, fallback) {
+  const plain = (entry?.text || '').replace(/\[([^\]\n]+)\]\([^\s)]+\)/g, '$1').replace(/\s+/g, ' ').trim();
+  return escapeHtml(plain ? truncateDescription(plain) : fallback);
 }
 
 // [word](https://...) in an archive text becomes a link.
@@ -809,7 +815,7 @@ function renderCollectionIndex(items, {
             return `
       <figure data-span="${videoSpan}" class="media-gif">
         <div class="media-frame">
-          <video src="${src}" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="${fs.statSync(path.join(root, ...collectionFileParts(baseDirName, item, file))).size > 8e6 ? 'none' : 'auto'}" aria-label="${escapeHtml(entry?.title || `${item.title} video`)}"></video>
+          <video src="${src}" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="${fs.statSync(path.join(root, ...collectionFileParts(baseDirName, item, file))).size > 8e6 ? 'none' : 'auto'}" aria-label="${archiveAlt(entry, `${item.title} video`)}"></video>
         </div>${archiveCaption(entry)}
       </figure>`;
           }
@@ -827,7 +833,7 @@ function renderCollectionIndex(items, {
           return `
       <figure data-span="${span}"${orientationAttr}>
         <div class="media-frame">
-          <img src="${src}" alt="${escapeHtml(entry?.title || `${item.title} image ${idx + 1}`)}"${dimensions} loading="lazy" decoding="async">
+          <img src="${src}" alt="${archiveAlt(entry, `${item.title} image ${idx + 1}`)}"${dimensions} loading="lazy" decoding="async">
         </div>${archiveCaption(entry)}
       </figure>`;
         })
@@ -838,7 +844,6 @@ function renderCollectionIndex(items, {
 
       orderedOtherFiles.forEach((file) => {
         const href = toUrlPath(...collectionFileParts(baseDirName, item, file));
-        const entry = item.entries?.get(file);
         const ext = path.extname(file).toLowerCase();
         const span = resolveMediaSpan({
           type: collectionType,
@@ -865,8 +870,7 @@ function renderCollectionIndex(items, {
           <video class="media-embed media-embed--video" controls preload="metadata">
             <source src="${href}" type="video/${ext.replace('.', '')}">
           </video>
-        </div>${entry?.title || entry?.text ? `
-        <figcaption class="media-caption">${entry.title ? `<strong>${escapeHtml(entry.title)}</strong>` : ''}${textToHtml(entry.text)}</figcaption>` : ''}
+        </div>
       </figure>`);
           return;
         }
@@ -882,7 +886,7 @@ function renderCollectionIndex(items, {
         : '';
       const yearLabel = archiveSortValue(item) || item.title;
       return `
-    <article class="archive-entry" data-year="${escapeHtml(String(yearLabel))}" id="${sectionPrefix}-${item.slug}" style="--archive-accent: ${accent}; --archive-marker-text: ${markerText}">
+    <article class="archive-entry" id="${sectionPrefix}-${item.slug}" style="--archive-accent: ${accent}; --archive-marker-text: ${markerText}">
       <div class="archive-entry-content">
         <section class="detail-gallery archive-entry-gallery">
           ${gallery || '<div class="empty-state">No images yet.</div>'}
@@ -1429,7 +1433,7 @@ function syncCmsArchive(items) {
     return hashes.get(file);
   };
   const exists = (key) => Boolean(key) && fs.existsSync(path.join(root, key));
-  const hasText = (row) => Boolean(String(row.title || '').trim() || String(row.text || '').trim());
+  const hasText = (row) => Boolean(String(row.text || '').trim());
 
   items.filter((item) => /^\d{4}$/.test(item.dirName)).forEach((item) => {
     const folder = `Archive/${item.dirName}`;
@@ -1464,7 +1468,7 @@ function syncCmsArchive(items) {
         seen.set(contentKey(key), -1);
         return true;
       })
-      .map((key) => ({ image: `/${key}`, title: '', text: '', hidden: false, name: '' }));
+      .map((key) => ({ image: `/${key}`, text: '', hidden: false, name: '' }));
     data.images = [...added, ...rows];
     if (JSON.stringify(data) === before) return;
     fs.mkdirSync(cmsArchiveDir, { recursive: true });
@@ -1500,7 +1504,6 @@ function mergeCmsArchive(items) {
       const key = row.path.startsWith(folder) ? row.path.slice(folder.length) : row.path;
       if (!entries.has(key)) {
         entries.set(key, {
-          title: typeof row.title === 'string' ? row.title.trim() : '',
           text: typeof row.text === 'string' ? row.text.trim() : '',
           hidden: row.hidden === true,
         });

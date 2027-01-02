@@ -258,7 +258,7 @@ content:
         list:
           collapsible:
             collapsed: false
-            summary: "{index}.  {name}  {title}  ·  {image}  ·  hidden: {hidden}"
+            summary: "{index}.  {name}  ·  {image}  ·  hidden: {hidden}"
         fields:
           - name: image
             label: Image or video
@@ -266,13 +266,9 @@ content:
             required: true
             options:
               media: archive
-          - name: title
-            label: Title (optional)
-            description: Shown above the text, in the pixel font.
-            type: string
           - name: text
             label: Text (optional)
-            description: A short explanation, shown next to the image when a visitor opens it large. One enter = new line, an empty line = new paragraph. Link on a word = [word](https://website.com). The year is added automatically.
+            description: A short explanation, shown next to the image when a visitor opens it large. One enter = new line, an empty line = new paragraph. Link on a word = [word](https://website.com).
             type: text
           - name: hidden
             label: Hide this image
