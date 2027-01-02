@@ -395,6 +395,18 @@ function homepageImages(project) {
   return selected.length ? selected : project.images.slice(0, 5);
 }
 
+// Phones show the homepage project images full screen and upright. A hand-made upright crop
+// (1080x2340) is used there when it exists: images/homepage-mobile/<project slug>/<image name>.webp
+// Without one, the normal image is cropped around its center. Desktop never uses these.
+const mobileCropMedia = ['(max-width: 900px)', '(hover: none)', '(pointer: coarse)']
+  .map((query) => `${query} and (max-aspect-ratio: 2/3)`)
+  .join(', ');
+
+function homepageMobileCrop(project, file) {
+  const parts = ['images', 'homepage-mobile', project.slug, `${path.parse(file).name}.webp`];
+  return fs.existsSync(path.join(root, ...parts)) ? toUrlPath(...parts) : '';
+}
+
 function textToHtml(text) {
   if (!text) return '';
   const escaped = escapeHtml(text);
@@ -700,7 +712,9 @@ function renderHome(projects, homepageProfile) {
         const src = toUrlPath(...fileParts);
         const dimensions = imageDimensionAttributes(path.join(root, ...fileParts));
         const loading = projectIndex === 0 && imageIndex === 0 ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
-        return `<img src="${src}" alt="${escapeHtml(project.title)}, image ${imageIndex + 1}"${dimensions}${loading} decoding="async">`;
+        const img = `<img src="${src}" alt="${escapeHtml(project.title)}, image ${imageIndex + 1}"${dimensions}${loading} decoding="async">`;
+        const mobileCrop = homepageMobileCrop(project, file);
+        return mobileCrop ? `<picture><source media="${mobileCropMedia}" srcset="${mobileCrop}">${img}</picture>` : img;
       }).join('\n');
 
     return `<li>
