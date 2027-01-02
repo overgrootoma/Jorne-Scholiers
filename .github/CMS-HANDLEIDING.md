@@ -181,9 +181,9 @@ nieuwe map, bv. `2027`.
 rij met een klein voorbeeld (bij video's kan het CMS geen voorbeeld tonen; daar staat een
 **Short name** bij).
 
-- **Title** en **Text**: verschijnen naast het beeld als iemand erop klikt en het groot bekijkt
-  (op een telefoon eronder). Allebei optioneel. Eén enter = nieuwe regel, een lege regel = nieuwe
-  alinea. Een link op een woord: `[woord](https://website.be)`. Het jaartal komt er vanzelf bij.
+- **Text**: verschijnt naast het beeld als iemand erop klikt en het groot bekijkt
+  (op een telefoon eronder). Optioneel. Eén enter = nieuwe regel, een lege regel = nieuwe
+  alinea. Een link op een woord: `[woord](https://website.be)`.
 - Video's spelen in het raster vanzelf af (zonder geluid) en openen groot tussen de foto's.
 - **Hide this image**: haalt het beeld van de pagina zonder het te verwijderen. Vink het uit en
   het staat er weer.

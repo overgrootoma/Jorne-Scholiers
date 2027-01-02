@@ -897,25 +897,20 @@
     setupDrag();
   }
 
-  // Archive: the year of an image or video, and its text (set in the CMS), in the large view.
-  // With a text the year stands above it; without one it sits small in the bottom left corner.
+  // Archive: the text of an image or video (set in the CMS) next to it in the large view.
   const showLightboxCaption = (viewer, media) => {
-    const year = media.closest('.archive-entry')?.dataset.year;
-    if (!year) return;
     const source = media.closest('figure')?.querySelector('.archive-caption');
     let caption = viewer.querySelector('.lightbox-caption');
-    if (!caption) {
+    if (source && !caption) {
       caption = document.createElement('div');
       caption.className = 'lightbox-caption';
       caption.setAttribute('aria-live', 'polite');
       viewer.querySelector('.lightbox-stage').after(caption);
     }
-    caption.innerHTML = source ? source.innerHTML : '';
-    const yearLabel = document.createElement('p');
-    yearLabel.className = 'lightbox-year';
-    yearLabel.textContent = year;
-    caption.prepend(yearLabel);
-    caption.scrollTop = 0;
+    if (caption) {
+      caption.innerHTML = source ? source.innerHTML : '';
+      caption.scrollTop = 0;
+    }
     viewer.classList.toggle('has-caption', Boolean(source));
   };
 
