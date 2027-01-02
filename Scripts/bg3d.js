@@ -1,20 +1,18 @@
 // PREVIEW: the 3D logo (images/3d-logo.glb) as a big, light grey background on the homepage.
-// It floats around like a real object: it bounces off the edges of the screen, and only the
-// side that hits the edge dents in a little and springs back. It calmly moves away from the mouse.
+// It stays in the middle and reacts to the mouse like a real object: it turns and tilts toward
+// the pointer with a little weight and overshoot, leans slightly along, and the surface gives way
+// softly where the pointer is. It breathes very slowly on its own.
 // Clicking a link: the logo glides to its corner spot, the page turns blue, the next page opens.
 const MODEL_URL = 'images/3d-logo.glb';
 const DRACO_URL = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 
-const CRUISE = 0.05;      // normal speed, in screen widths per second (calm)
-const MAX_SPEED = 2.2;    // at most this many times the normal speed, also when fleeing
-const FLEE_RADIUS = 0.22; // how close the mouse may come (screen widths, measured from the logo's edge)
-const FLEE_FORCE = 0.35;  // how gently it moves away from the mouse
-const BOUNCE = 0.94;      // how much speed it keeps after hitting an edge
-const DENT = 0.05;        // how deep the hit side dents in, relative to the logo's width
-const DENT_BAND = 0.22;   // how far the dent reaches into the logo, relative to its width
-const DENT_SPRING = 90;   // how fast the dent springs back out
-const DENT_DAMP = 7;      // how quickly the dent stops wobbling
-const SPIN = 0.6;         // how much a glancing hit makes it turn (kept small)
+const MAX_TURN = 0.5;     // radians left/right toward the mouse
+const MAX_TILT = 0.28;    // radians up/down toward the mouse
+const SHIFT = 0.025;      // how far it leans along with the mouse, relative to the screen width
+const SPRING = 28;        // how quickly it follows the mouse (higher = quicker)
+const DAMP = 8.5;         // how smoothly it settles (lower = more overshoot)
+const PRESS = 0.035;      // how deep the surface gives way under the pointer, relative to the logo's width
+const PRESS_RADIUS = 0.16; // how wide that soft spot is, relative to the logo's width
 
 const canvas = document.querySelector('.home-bg-canvas');
 
@@ -82,32 +80,25 @@ const start = async () => {
   body.add(unit);
   scene.add(body);
 
-  // Dents: the shader pushes the part of the logo near the side that hit the edge inwards.
-  // x/y/z/w = left, right, bottom, top.
-  const dentUniforms = {
-    uDent: { value: new THREE.Vector4() },  // how deep each side is dented (world units)
-    uEdge: { value: new THREE.Vector4() },  // where each side of the logo is now (world units)
-    uBand: { value: 0.1 },                  // how far in the dent reaches (world units)
+  // Soft spot: the shader pushes the surface away from the viewer around the pointer.
+  const pressUniforms = {
+    uPress: { value: new THREE.Vector3() }, // x, y: pointer in world units, z: depth
+    uRadius: { value: 0.1 },
   };
   model.traverse((node) => {
     if (!node.isMesh) return;
     const materials = Array.isArray(node.material) ? node.material : [node.material];
     materials.forEach((material) => {
       material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, dentUniforms);
+        Object.assign(shader.uniforms, pressUniforms);
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', `#include <common>
-uniform vec4 uDent;
-uniform vec4 uEdge;
-uniform float uBand;`)
-          .replace('#include <project_vertex>', `vec4 worldDent = modelMatrix * vec4( transformed, 1.0 );
-float dentR = clamp( ( worldDent.x - ( uEdge.y - uBand ) ) / uBand, 0.0, 1.0 );
-float dentL = clamp( ( ( uEdge.x + uBand ) - worldDent.x ) / uBand, 0.0, 1.0 );
-float dentT = clamp( ( worldDent.y - ( uEdge.w - uBand ) ) / uBand, 0.0, 1.0 );
-float dentB = clamp( ( ( uEdge.z + uBand ) - worldDent.y ) / uBand, 0.0, 1.0 );
-worldDent.x += uDent.x * dentL * dentL - uDent.y * dentR * dentR;
-worldDent.y += uDent.z * dentB * dentB - uDent.w * dentT * dentT;
-vec4 mvPosition = viewMatrix * worldDent;
+uniform vec3 uPress;
+uniform float uRadius;`)
+          .replace('#include <project_vertex>', `vec4 worldPress = modelMatrix * vec4( transformed, 1.0 );
+float pressD = length( worldPress.xy - uPress.xy ) / uRadius;
+worldPress.z -= uPress.z * exp( -pressD * pressD );
+vec4 mvPosition = viewMatrix * worldPress;
 gl_Position = projectionMatrix * mvPosition;`);
       };
       material.needsUpdate = true;
@@ -133,103 +124,58 @@ gl_Position = projectionMatrix * mvPosition;`);
   };
   resize();
 
-  // Motion state, in world units.
+  // State: position (only leans a little), turn and tilt with their speeds, and the soft spot.
   const pos = new THREE.Vector2(0, 0);
-  const angle = Math.random() * Math.PI * 2;
-  const vel = new THREE.Vector2(Math.cos(angle), Math.sin(angle)).multiplyScalar(CRUISE * view.w);
-  let turn = 0;      // rotation in the screen plane
-  let turnVel = 0;
-  const dents = [0, 0, 0, 0].map(() => ({ d: 0, v: 0 })); // left, right, bottom, top
-  const mouse = { x: 0, y: 0, active: false };
+  const rot = { x: 0, y: 0, vx: 0, vy: 0 };
+  const lean = { x: 0, y: 0, vx: 0, vy: 0 };
+  const press = { x: 0, y: 0, d: 0 };
+  const mouse = { nx: 0, ny: 0, active: false }; // -0.5 .. 0.5 across the screen
+  let turn = 0; // kept for the flight to the corner
 
-  const toWorld = (clientX, clientY) => {
-    mouse.x = (clientX / window.innerWidth - 0.5) * view.w;
-    mouse.y = -(clientY / window.innerHeight - 0.5) * view.h;
+  const toPointer = (clientX, clientY) => {
+    mouse.nx = clientX / window.innerWidth - 0.5;
+    mouse.ny = clientY / window.innerHeight - 0.5;
     mouse.active = true;
   };
-  window.addEventListener('pointermove', (e) => toWorld(e.clientX, e.clientY), { passive: true });
-  window.addEventListener('pointerdown', (e) => toWorld(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('pointermove', (e) => toPointer(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('pointerdown', (e) => toPointer(e.clientX, e.clientY), { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { mouse.active = false; });
   window.addEventListener('touchend', () => { mouse.active = false; }, { passive: true });
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t = 0;
 
-  // Half width/height of the logo as it is turned now.
-  const extents = () => {
-    const halfW = logoW / 2;
-    const halfH = (logoW * ratio) / 2;
-    const c = Math.abs(Math.cos(turn));
-    const s = Math.abs(Math.sin(turn));
-    return { hx: halfW * c + halfH * s, hy: halfW * s + halfH * c, halfW, halfH };
-  };
-
-  const hit = (index, speed) => {
-    const cruise = CRUISE * view.w;
-    dents[index].v += Math.min(speed / cruise, 3) * DENT * logoW * 14;
+  const spring = (state, key, velKey, goal, dt) => {
+    state[velKey] += (SPRING * (goal - state[key]) - DAMP * state[velKey]) * dt;
+    state[key] += state[velKey] * dt;
   };
 
   const step = (dt) => {
-    const { hx, hy, halfW, halfH } = extents();
-    const cruise = CRUISE * view.w;
-
-    // Drift gently away from the mouse: the closer it comes, the more it eases away.
-    if (mouse.active) {
-      const dx = pos.x - mouse.x;
-      const dy = pos.y - mouse.y;
-      const inside = Math.hypot(dx / halfW, dy / halfH);
-      const dist = Math.hypot(dx, dy);
-      const edge = dist - dist / Math.max(inside, 0.0001);
-      const reach = FLEE_RADIUS * view.w;
-      if (edge < reach && dist > 0.0001) {
-        const near = 1 - Math.max(edge, -reach) / reach;
-        const push = near * near * FLEE_FORCE * view.w;
-        vel.x += (dx / dist) * push * dt;
-        vel.y += (dy / dist) * push * dt;
-      }
-    }
-
-    // Ease back to the calm cruising speed.
-    const speed = vel.length() || 0.0001;
-    const target = THREE.MathUtils.clamp(speed + (cruise - speed) * Math.min(1, dt * 0.6), cruise * 0.5, cruise * MAX_SPEED);
-    vel.multiplyScalar(target / speed);
-
-    pos.addScaledVector(vel, dt);
-
-    // Bounce off the edges like a solid object. A glancing hit gives it a small turn.
-    const right = view.w / 2;
-    const top = view.h / 2;
-    if (pos.x + hx > right && vel.x > 0) {
-      pos.x = right - hx; hit(1, vel.x); turnVel -= (vel.y / logoW) * SPIN; vel.x = -vel.x * BOUNCE;
-    } else if (pos.x - hx < -right && vel.x < 0) {
-      pos.x = -right + hx; hit(0, -vel.x); turnVel += (vel.y / logoW) * SPIN; vel.x = -vel.x * BOUNCE;
-    }
-    if (pos.y + hy > top && vel.y > 0) {
-      pos.y = top - hy; hit(3, vel.y); turnVel += (vel.x / logoW) * SPIN; vel.y = -vel.y * BOUNCE;
-    } else if (pos.y - hy < -top && vel.y < 0) {
-      pos.y = -top + hy; hit(2, -vel.y); turnVel -= (vel.x / logoW) * SPIN; vel.y = -vel.y * BOUNCE;
-    }
-    // Stay inside, also after the window got smaller.
-    pos.x = THREE.MathUtils.clamp(pos.x, -Math.max(0, right - hx), Math.max(0, right - hx));
-    pos.y = THREE.MathUtils.clamp(pos.y, -Math.max(0, top - hy), Math.max(0, top - hy));
-
-    // Turning slows down and slowly settles back to upright.
-    turnVel += (-turn * 0.6 - turnVel * 0.9) * dt;
-    turn = THREE.MathUtils.clamp(turn + turnVel * dt, -0.12, 0.12);
-
-    // Dents spring back out.
-    dents.forEach((dent) => {
-      dent.v += (-DENT_SPRING * dent.d - DENT_DAMP * dent.v) * dt;
-      dent.d = THREE.MathUtils.clamp(dent.d + dent.v * dt, -0.2 * DENT * logoW, 2.5 * DENT * logoW);
-    });
+    t += dt;
+    // Where it wants to face: toward the pointer, or back to the front when the pointer leaves.
+    const gx = mouse.active ? THREE.MathUtils.clamp(mouse.nx * 2, -1, 1) : 0;
+    const gy = mouse.active ? THREE.MathUtils.clamp(mouse.ny * 2, -1, 1) : 0;
+    // A very slow breathing sway on top, so it never looks frozen.
+    const swayY = Math.sin(t * 0.35) * 0.03;
+    const swayX = Math.sin(t * 0.27 + 1) * 0.02;
+    spring(rot, 'y', 'vy', gx * MAX_TURN + swayY, dt);
+    spring(rot, 'x', 'vx', gy * MAX_TILT + swayX, dt);
+    spring(lean, 'x', 'vx', gx * SHIFT * view.w, dt);
+    spring(lean, 'y', 'vy', -gy * SHIFT * view.w + Math.sin(t * 0.5) * 0.004 * view.h, dt);
+    // The soft spot follows the pointer and only presses in when the pointer is on the logo.
+    const px = mouse.nx * view.w;
+    const py = -mouse.ny * view.h;
+    press.x += (px - press.x) * Math.min(1, dt * 10);
+    press.y += (py - press.y) * Math.min(1, dt * 10);
+    const onLogo = mouse.active && Math.abs(px - pos.x) < logoW / 2 && Math.abs(py - pos.y) < (logoW * ratio) / 2;
+    press.d += ((onLogo ? PRESS * logoW : 0) - press.d) * Math.min(1, dt * 4);
   };
 
   const place = () => {
-    body.position.set(pos.x, pos.y, 0);
-    body.rotation.z = turn;
-    const { hx, hy } = extents();
-    dentUniforms.uEdge.value.set(pos.x - hx, pos.x + hx, pos.y - hy, pos.y + hy);
-    dentUniforms.uDent.value.set(dents[0].d, dents[1].d, dents[2].d, dents[3].d);
-    dentUniforms.uBand.value = DENT_BAND * logoW;
+    body.position.set(pos.x + lean.x, pos.y + lean.y, 0);
+    body.rotation.set(rot.x, rot.y, turn);
+    pressUniforms.uPress.value.set(press.x, press.y, press.d);
+    pressUniforms.uRadius.value = PRESS_RADIUS * logoW;
   };
 
   // Clicking a link: the logo glides to the corner where it sits on the other pages,
@@ -279,7 +225,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     flight = {
       start: performance.now(),
       duration: 850,
-      from: { x: pos.x, y: pos.y, w: logoW, turn, dents: dents.map((d) => d.d) },
+      from: { x: pos.x + lean.x, y: pos.y + lean.y, w: logoW, rx: rot.x, ry: rot.y, press: press.d },
       to: cornerTarget(),
       href,
       clientX,
@@ -293,10 +239,12 @@ gl_Position = projectionMatrix * mvPosition;`);
     const e = ease(k);
     const { from, to } = flight;
     pos.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+    lean.x = 0; lean.y = 0;
     logoW = from.w + (to.w - from.w) * e;
     applySize();
-    turn = from.turn * (1 - e);
-    dents.forEach((dent, i) => { dent.d = from.dents[i] * (1 - e); dent.v = 0; });
+    rot.x = from.rx * (1 - e);
+    rot.y = from.ry * (1 - e);
+    press.d = from.press * (1 - e);
     if (k >= 1 && !flight.done) {
       flight.done = true;
       goBlue(flight.href, flight.clientX, flight.clientY);
@@ -322,6 +270,7 @@ gl_Position = projectionMatrix * mvPosition;`);
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     flight = null;
+    pos.set(0, 0);
     document.body.classList.remove('is-leaving');
     document.querySelector('.page-swoosh')?.classList.remove('is-active');
     resize();
@@ -342,7 +291,7 @@ gl_Position = projectionMatrix * mvPosition;`);
       return;
     }
     if (!reduceMotion) {
-      // Small steps keep the bounces stable on slow frames.
+      // Small steps keep the springs smooth on slow frames.
       const sub = 3;
       for (let i = 0; i < sub; i += 1) step(dt / sub);
     }
