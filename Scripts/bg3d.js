@@ -16,6 +16,26 @@ const PRESS_RADIUS = 0.16; // how wide that soft spot is, relative to the logo's
 
 const canvas = document.querySelector('.home-bg-canvas');
 
+// Hand the last frame of the logo flight to the next page: it shows this picture at the same
+// spot (head script in generate-site.js) until its own 3D logo has rendered, so nothing flashes.
+const saveLogoSnapshot = (source, crop, rect, filter) => {
+  try {
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(rect.width * scale));
+    out.height = Math.max(1, Math.round(rect.height * scale));
+    out.getContext('2d').drawImage(source, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
+    let src = out.toDataURL('image/webp', 0.92);
+    if (!src.startsWith('data:image/webp')) src = out.toDataURL('image/png');
+    sessionStorage.setItem('swooshLogo', JSON.stringify({
+      src, left: rect.left, top: rect.top, width: rect.width, height: rect.height, filter, t: Date.now(),
+    }));
+  } catch (err) {
+    // No snapshot: the next page keeps the blue a moment longer instead.
+  }
+};
+
+
 const webglAvailable = () => {
   try {
     const test = document.createElement('canvas');
@@ -182,6 +202,25 @@ gl_Position = projectionMatrix * mvPosition;`);
   // the page fades away, the blue transition covers the screen, then the next page opens.
   let flight = null;
   const slot = document.querySelector('.site-logo-slot');
+  // The logo's vertices at rest, centred, in model units (sampled), for measuring its drawn size.
+  let points = null;
+  const restPoints = () => {
+    if (points) return points;
+    points = [];
+    model.updateMatrixWorld(true);
+    const toUnit = new THREE.Matrix4().copy(unit.matrixWorld).invert();
+    const vertex = new THREE.Vector3();
+    model.traverse((node) => {
+      if (!node.isMesh || !node.geometry?.attributes?.position) return;
+      const matrix = new THREE.Matrix4().multiplyMatrices(toUnit, node.matrixWorld);
+      const position = node.geometry.attributes.position;
+      const stride = Math.max(1, Math.floor(position.count / 20000));
+      for (let i = 0; i < position.count; i += stride) {
+        points.push(vertex.fromBufferAttribute(position, i).applyMatrix4(matrix).clone());
+      }
+    });
+    return points;
+  };
   const cornerTarget = () => {
     // The corner logo is hidden on this page; give it its usual size again to measure it.
     const rootStyle = getComputedStyle(document.documentElement);
@@ -190,9 +229,26 @@ gl_Position = projectionMatrix * mvPosition;`);
     }
     const rect = slot.getBoundingClientRect();
     const px = view.w / window.innerWidth;
-    // Fitted like the corner logo itself (Scripts/logo3d.js): width with a little margin, centred.
-    const widthPx = Math.min(rect.width / 1.08, rect.height / 1.1 / ratio);
+    // Exactly as wide as the corner logo draws itself (Scripts/logo3d.js: camera fov 20,
+    // fitted with a small margin and pulled back by the logo's depth), so the swap is seamless.
+    const t = Math.tan(THREE.MathUtils.degToRad(20 / 2));
+    const aspect = rect.width / rect.height;
+    const fitW = (size.x * 1.08) / 2 / t / aspect;
+    const fitH = (size.y * 1.1) / 2 / t;
+    const distance = Math.max(fitW, fitH) + size.z;
+    // Project the logo's own points like that camera does: its front sticks out a little,
+    // so it looks slightly wider than its middle plane.
+    let minX = Infinity;
+    let maxX = -Infinity;
+    restPoints().forEach((point) => {
+      const x = point.x / (distance - point.z);
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+    });
+    const drawnPx = ((maxX - minX) / (2 * t * aspect)) * rect.width;
+    const widthPx = Number.isFinite(drawnPx) ? drawnPx : (rect.width * size.x) / (2 * distance * t * aspect);
     return {
+      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
       x: (rect.left + rect.width / 2 - window.innerWidth / 2) * px,
       y: -(rect.top + rect.height / 2 - window.innerHeight / 2) * px,
       w: widthPx * px,
@@ -201,8 +257,8 @@ gl_Position = projectionMatrix * mvPosition;`);
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - ((-2 * k + 2) ** 3) / 2);
 
   const goBlue = (href, clientX, clientY) => {
-    const x = Math.round((clientX / window.innerWidth) * 100);
-    const y = Math.round((clientY / window.innerHeight) * 100);
+    const x = Math.round(Math.min(1, Math.max(0, clientX / window.innerWidth)) * 100);
+    const y = Math.round(Math.min(1, Math.max(0, clientY / window.innerHeight)) * 100);
     const overlay = document.querySelector('.page-swoosh');
     try {
       // Tell the next page to keep the blue until its 3D logo is ready.
@@ -217,8 +273,8 @@ gl_Position = projectionMatrix * mvPosition;`);
   const startBlue = (clientX, clientY) => {
     const overlay = document.querySelector('.page-swoosh');
     if (!overlay || reduceMotion) return;
-    overlay.style.setProperty('--swoosh-x', `${Math.round((clientX / window.innerWidth) * 100)}%`);
-    overlay.style.setProperty('--swoosh-y', `${Math.round((clientY / window.innerHeight) * 100)}%`);
+    overlay.style.setProperty('--swoosh-x', `${Math.round(Math.min(1, Math.max(0, clientX / window.innerWidth)) * 100)}%`);
+    overlay.style.setProperty('--swoosh-y', `${Math.round(Math.min(1, Math.max(0, clientY / window.innerHeight)) * 100)}%`);
     overlay.classList.add('is-active');
     document.documentElement.classList.add('swoosh-leaving');
   };
@@ -251,7 +307,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     press.d = from.press * (1 - e);
     if (k >= 1 && !flight.done) {
       flight.done = true;
-      goBlue(flight.href, flight.clientX, flight.clientY);
+      flight.snapshot = true;
     }
   };
 
@@ -292,6 +348,15 @@ gl_Position = projectionMatrix * mvPosition;`);
       flyStep(now);
       place();
       renderer.render(scene, camera);
+      if (flight.snapshot) {
+        // Cut the corner out of the full-screen canvas, right after drawing the last frame.
+        flight.snapshot = false;
+        const r = flight.to.rect;
+        const sx = canvas.width / window.innerWidth;
+        const sy = canvas.height / window.innerHeight;
+        saveLogoSnapshot(canvas, { x: r.left * sx, y: r.top * sy, w: r.width * sx, h: r.height * sy }, r, 'grayscale(1)');
+        goBlue(flight.href, flight.clientX, flight.clientY);
+      }
       if (!flight.done) requestAnimationFrame(render);
       return;
     }

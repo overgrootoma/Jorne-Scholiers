@@ -9,6 +9,25 @@ const MAX_TILT = 0.22; // radians up/down
 const slot = document.querySelector('.site-logo-slot');
 const canvas = slot?.querySelector('.site-logo-canvas');
 
+// Hand the last frame of the logo flight to the next page: it shows this picture at the same
+// spot (head script in generate-site.js) until its own 3D logo has rendered, so nothing flashes.
+const saveLogoSnapshot = (source, crop, rect, filter) => {
+  try {
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(rect.width * scale));
+    out.height = Math.max(1, Math.round(rect.height * scale));
+    out.getContext('2d').drawImage(source, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
+    let src = out.toDataURL('image/webp', 0.92);
+    if (!src.startsWith('data:image/webp')) src = out.toDataURL('image/png');
+    sessionStorage.setItem('swooshLogo', JSON.stringify({
+      src, left: rect.left, top: rect.top, width: rect.width, height: rect.height, filter, t: Date.now(),
+    }));
+  } catch (err) {
+    // No snapshot: the next page keeps the blue a moment longer instead.
+  }
+};
+
 const webglAvailable = () => {
   try {
     const test = document.createElement('canvas');
@@ -125,15 +144,19 @@ const start = async () => {
     // Same size as the homepage background logo (Scripts/bg3d.js), with the margins this slot uses.
     const share = window.innerWidth < 700 ? 0.9 : 0.6;
     const logoPx = Math.min(window.innerWidth * share, (window.innerHeight * 0.5) / ratio);
-    const width = logoPx * 1.08;
-    const height = logoPx * ratio * 1.1;
+    // Slot size at which this slot's camera (see resize) draws the logo exactly logoPx wide,
+    // so the swap to the homepage logo is seamless.
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const aspect = 1.08 / (1.1 * ratio);
+    const width = logoPx * (1.08 + (2 * t * aspect * size.z) / size.x);
+    const height = width / aspect;
     return { left: (window.innerWidth - width) / 2, top: (window.innerHeight - height) / 2, width, height };
   };
   const flyHome = (href, clientX, clientY) => {
     leaving = true;
     const root = document.documentElement;
-    const x = Math.round((clientX / window.innerWidth) * 100);
-    const y = Math.round((clientY / window.innerHeight) * 100);
+    const x = Math.round(Math.min(1, Math.max(0, clientX / window.innerWidth)) * 100);
+    const y = Math.round(Math.min(1, Math.max(0, clientY / window.innerHeight)) * 100);
     const overlay = document.querySelector('.page-swoosh');
     root.classList.add('swoosh-leaving');
     if (overlay) {
@@ -151,6 +174,8 @@ const start = async () => {
       const k = Math.min(1, (now - begin) / duration);
       const e = ease(k);
       slot.style.margin = '0';
+      slot.style.transform = 'none'; // left/top below are the on-screen position already
+      slot.style.translate = 'none';
       slot.style.left = `${from.left + (to.left - from.left) * e}px`;
       slot.style.top = `${from.top + (to.top - from.top) * e}px`;
       slot.style.width = `${from.width + (to.width - from.width) * e}px`;
@@ -162,6 +187,7 @@ const start = async () => {
         requestAnimationFrame(tick);
         return;
       }
+      saveLogoSnapshot(canvas, { x: 0, y: 0, w: canvas.width, h: canvas.height }, to, 'none');
       try {
         sessionStorage.setItem('swoosh', JSON.stringify({ x, y, t: Date.now(), logo: true }));
       } catch (err) {
@@ -193,7 +219,7 @@ const start = async () => {
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted || !leaving) return;
     leaving = false;
-    ['margin', 'left', 'top', 'width', 'height'].forEach((prop) => slot.style.removeProperty(prop));
+    ['margin', 'left', 'top', 'width', 'height', 'transform', 'translate'].forEach((prop) => slot.style.removeProperty(prop));
     document.documentElement.classList.remove('swoosh-leaving');
     document.querySelector('.page-swoosh')?.classList.remove('is-active');
     resize();

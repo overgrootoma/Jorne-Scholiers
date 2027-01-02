@@ -46,13 +46,41 @@
         document.documentElement.classList.add('swoosh-in');
         document.documentElement.style.setProperty('--swoosh-x', swoosh.x + '%');
         document.documentElement.style.setProperty('--swoosh-y', swoosh.y + '%');
+        // The last frame of the logo flight, held above the blue until this page's 3D logo is drawn.
+        var snap = JSON.parse(sessionStorage.getItem('swooshLogo') || 'null');
+        if (snap && swoosh.logo && Date.now() - snap.t < 5000) {
+          var img = new Image();
+          img.className = 'swoosh-logo-snapshot';
+          img.alt = '';
+          img.setAttribute('aria-hidden', 'true');
+          img.style.cssText = 'position:fixed;margin:0;z-index:10002;pointer-events:none;mix-blend-mode:multiply;left:' + snap.left + 'px;top:' + snap.top + 'px;width:' + snap.width + 'px;height:' + snap.height + 'px;filter:' + snap.filter;
+          img.src = snap.src;
+          document.documentElement.appendChild(img);
+          var dropped = false;
+          var dropSnap = function () {
+            // Cross-fade into the live 3D logo underneath, so the hand-over never jumps.
+            if (dropped) return;
+            dropped = true;
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                img.style.transition = 'opacity 350ms ease';
+                img.style.opacity = '0';
+                setTimeout(function () { img.remove(); }, 400);
+              });
+            });
+          };
+          document.addEventListener('logo3d:ready', dropSnap);
+          document.addEventListener('logo3d:failed', dropSnap);
+          setTimeout(dropSnap, 4000);
+        }
       }
       sessionStorage.removeItem('swoosh');
+      sessionStorage.removeItem('swooshLogo');
     } catch (err) {}
   </script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-  <script type="module" src="Scripts/logo3d.js?v=e04d0bc8"></script>
-  <link rel="stylesheet" href="Css/style.css?v=59aeafe9">
+  <script type="module" src="Scripts/logo3d.js?v=b652d77f"></script>
+  <link rel="stylesheet" href="Css/style.css?v=90d75d3e">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Projects by Jorne Scholiers","url":"https://jornescholiers.be/projects.html","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://jornescholiers.be/project-2026-0-sound-translations-of-fungal-forms.html","name":"Sound Translations of Fungal Forms"},{"@type":"ListItem","position":2,"url":"https://jornescholiers.be/project-2026-0-isolation.html","name":"Isolation"},{"@type":"ListItem","position":3,"url":"https://jornescholiers.be/project-2025-0-brilliantbooks.html","name":"Brilliant Books"},{"@type":"ListItem","position":4,"url":"https://jornescholiers.be/project-2025-0-big-summer-energy.html","name":"Big Summer Energy"},{"@type":"ListItem","position":5,"url":"https://jornescholiers.be/project-2025-0-colis-paris.html","name":"Colis Paris"},{"@type":"ListItem","position":6,"url":"https://jornescholiers.be/project-2025-0-off-all-things-bord.html","name":"Of All Things: Bord"},{"@type":"ListItem","position":7,"url":"https://jornescholiers.be/project-2024-0-poster-party.html","name":"Poster Party"}]}}</script>
 </head>
 <body class="page-project-overview">
@@ -116,6 +144,6 @@
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="Scripts/smooth-scroll.js?v=92ea6324" defer></script>
-  <script src="Scripts/site.js?v=8da63250" defer></script>
+  <script src="Scripts/site.js?v=b9765cf2" defer></script>
 </body>
 </html>

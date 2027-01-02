@@ -4931,7 +4931,9 @@ body.page-detail .site-footer.is-visible {
 /* Final shared logo spacing and project-rail clearance. */
 :root {
   --site-logo-offset-x: clamp(14px, 2vw, 28px);
-  --site-logo-offset-y: clamp(14px, 2vw, 24px);
+  /* Everything starts about 1 cm lower than before (2027-01-02). */
+  --page-drop: 38px;
+  --site-logo-offset-y: calc(clamp(14px, 2vw, 24px) + var(--page-drop));
   --site-logo-rail-gap: 12px;
 }
 
@@ -4961,10 +4963,20 @@ body.page-detail .project-rail + .rail-preview {
   top: calc(var(--site-logo-offset-y) + var(--site-logo-height) + var(--site-logo-rail-gap));
 }
 
+/* Desktop: these pages place their content from the top on their own, so move it down with the logo. */
+@media (min-width: 651px) {
+  main.page-detail,
+  main.page-archive,
+  main.page-simple {
+    margin-top: var(--page-drop);
+  }
+}
+
 @media (max-width: 650px) {
   :root {
     --site-logo-offset-x: 14px;
-    --site-logo-offset-y: 14px;
+    --page-drop: 32px;
+    --site-logo-offset-y: calc(14px + var(--page-drop));
   }
 }
 
@@ -7150,7 +7162,7 @@ body.page-home .site-logo-slot {
 
 body.page-home {
   --site-logo-height: 0px !important;
-  --site-logo-offset-y: 0px !important;
+  --site-logo-offset-y: var(--page-drop) !important;
 }
 
 /* Leaving the homepage: the page turns blue, the logo comes forward above the blue and glides to the corner. */

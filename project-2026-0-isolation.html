@@ -46,13 +46,41 @@
         document.documentElement.classList.add('swoosh-in');
         document.documentElement.style.setProperty('--swoosh-x', swoosh.x + '%');
         document.documentElement.style.setProperty('--swoosh-y', swoosh.y + '%');
+        // The last frame of the logo flight, held above the blue until this page's 3D logo is drawn.
+        var snap = JSON.parse(sessionStorage.getItem('swooshLogo') || 'null');
+        if (snap && swoosh.logo && Date.now() - snap.t < 5000) {
+          var img = new Image();
+          img.className = 'swoosh-logo-snapshot';
+          img.alt = '';
+          img.setAttribute('aria-hidden', 'true');
+          img.style.cssText = 'position:fixed;margin:0;z-index:10002;pointer-events:none;mix-blend-mode:multiply;left:' + snap.left + 'px;top:' + snap.top + 'px;width:' + snap.width + 'px;height:' + snap.height + 'px;filter:' + snap.filter;
+          img.src = snap.src;
+          document.documentElement.appendChild(img);
+          var dropped = false;
+          var dropSnap = function () {
+            // Cross-fade into the live 3D logo underneath, so the hand-over never jumps.
+            if (dropped) return;
+            dropped = true;
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                img.style.transition = 'opacity 350ms ease';
+                img.style.opacity = '0';
+                setTimeout(function () { img.remove(); }, 400);
+              });
+            });
+          };
+          document.addEventListener('logo3d:ready', dropSnap);
+          document.addEventListener('logo3d:failed', dropSnap);
+          setTimeout(dropSnap, 4000);
+        }
       }
       sessionStorage.removeItem('swoosh');
+      sessionStorage.removeItem('swooshLogo');
     } catch (err) {}
   </script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
-  <script type="module" src="Scripts/logo3d.js?v=e04d0bc8"></script>
-  <link rel="stylesheet" href="Css/style.css?v=59aeafe9">
+  <script type="module" src="Scripts/logo3d.js?v=b652d77f"></script>
+  <link rel="stylesheet" href="Css/style.css?v=90d75d3e">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Isolation","url":"https://jornescholiers.be/project-2026-0-isolation.html","description":"This book is made with an AI-coded tool: the idea and the concept are mine, and I built the tool together with AI, since I don't write code myself. The book explores isolation both as a visual theme and as a design method. Moving away from traditional design software, I used this tool to generate…","image":"https://jornescholiers.be/images/cover%20photo's/Isolation.png","dateCreated":"2026","creator":{"@id":"https://jornescholiers.be/#jorne-scholiers"},"author":{"@type":"Person","name":"Jorne Scholiers","url":"https://jornescholiers.be/"},"locationCreated":{"@type":"Place","name":"Ghent, Belgium"},"inLanguage":"en","keywords":"creative coding, generative design, editorial design, experimental photography"}</script>
 </head>
 <body class="page-detail">
@@ -564,6 +592,6 @@
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="Scripts/smooth-scroll.js?v=92ea6324" defer></script>
-  <script src="Scripts/site.js?v=8da63250" defer></script>
+  <script src="Scripts/site.js?v=b9765cf2" defer></script>
 </body>
 </html>

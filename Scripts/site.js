@@ -2266,8 +2266,8 @@
         const rect = link.getBoundingClientRect();
         const clientX = event.clientX || rect.left + rect.width / 2;
         const clientY = event.clientY || rect.top + rect.height / 2;
-        const x = Math.round((clientX / window.innerWidth) * 100);
-        const y = Math.round((clientY / window.innerHeight) * 100);
+        const x = Math.round(Math.min(1, Math.max(0, clientX / window.innerWidth)) * 100);
+        const y = Math.round(Math.min(1, Math.max(0, clientY / window.innerHeight)) * 100);
         overlay.style.setProperty('--swoosh-x', `${x}%`);
         overlay.style.setProperty('--swoosh-y', `${y}%`);
         try {

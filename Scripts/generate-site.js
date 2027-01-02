@@ -579,8 +579,36 @@ function renderHead({
         document.documentElement.classList.add('swoosh-in');
         document.documentElement.style.setProperty('--swoosh-x', swoosh.x + '%');
         document.documentElement.style.setProperty('--swoosh-y', swoosh.y + '%');
+        // The last frame of the logo flight, held above the blue until this page's 3D logo is drawn.
+        var snap = JSON.parse(sessionStorage.getItem('swooshLogo') || 'null');
+        if (snap && swoosh.logo && Date.now() - snap.t < 5000) {
+          var img = new Image();
+          img.className = 'swoosh-logo-snapshot';
+          img.alt = '';
+          img.setAttribute('aria-hidden', 'true');
+          img.style.cssText = 'position:fixed;margin:0;z-index:10002;pointer-events:none;mix-blend-mode:multiply;left:' + snap.left + 'px;top:' + snap.top + 'px;width:' + snap.width + 'px;height:' + snap.height + 'px;filter:' + snap.filter;
+          img.src = snap.src;
+          document.documentElement.appendChild(img);
+          var dropped = false;
+          var dropSnap = function () {
+            // Cross-fade into the live 3D logo underneath, so the hand-over never jumps.
+            if (dropped) return;
+            dropped = true;
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                img.style.transition = 'opacity 350ms ease';
+                img.style.opacity = '0';
+                setTimeout(function () { img.remove(); }, 400);
+              });
+            });
+          };
+          document.addEventListener('logo3d:ready', dropSnap);
+          document.addEventListener('logo3d:failed', dropSnap);
+          setTimeout(dropSnap, 4000);
+        }
       }
       sessionStorage.removeItem('swoosh');
+      sessionStorage.removeItem('swooshLogo');
     } catch (err) {}
   </script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
