@@ -176,7 +176,8 @@ rij met een klein voorbeeld (bij video's kan het CMS geen voorbeeld tonen; daar 
 
 - **Title** en **Text**: verschijnen naast het beeld als iemand erop klikt en het groot bekijkt
   (op een telefoon eronder). Allebei optioneel. Eén enter = nieuwe regel, een lege regel = nieuwe
-  alinea.
+  alinea. Een link op een woord: `[woord](https://website.be)`. Het jaartal komt er vanzelf bij.
+- Video's spelen in het raster vanzelf af (zonder geluid) en openen groot tussen de foto's.
 - **Hide this image**: haalt het beeld van de pagina zonder het te verwijderen. Vink het uit en
   het staat er weer.
 - **Volgorde**: sleep een rij. Met **Collapse all** klap je alles dicht, dat sleept makkelijker.

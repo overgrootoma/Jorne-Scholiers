@@ -897,20 +897,25 @@
     setupDrag();
   }
 
-  // Archive: the text of an image or video (set in the CMS) next to it in the large view.
+  // Archive: the year of an image or video, and its text (set in the CMS), in the large view.
+  // With a text the year stands above it; without one it sits small in the bottom left corner.
   const showLightboxCaption = (viewer, media) => {
+    const year = media.closest('.archive-entry')?.dataset.year;
+    if (!year) return;
     const source = media.closest('figure')?.querySelector('.archive-caption');
     let caption = viewer.querySelector('.lightbox-caption');
-    if (source && !caption) {
+    if (!caption) {
       caption = document.createElement('div');
       caption.className = 'lightbox-caption';
       caption.setAttribute('aria-live', 'polite');
       viewer.querySelector('.lightbox-stage').after(caption);
     }
-    if (caption) {
-      caption.innerHTML = source ? source.innerHTML : '';
-      caption.scrollTop = 0;
-    }
+    caption.innerHTML = source ? source.innerHTML : '';
+    const yearLabel = document.createElement('p');
+    yearLabel.className = 'lightbox-year';
+    yearLabel.textContent = year;
+    caption.prepend(yearLabel);
+    caption.scrollTop = 0;
     viewer.classList.toggle('has-caption', Boolean(source));
   };
 
@@ -921,7 +926,7 @@
 
     const selector = isDetailPage
       ? '.detail-gallery img'
-      : '.archive-entry-gallery img';
+      : '.archive-entry-gallery img, .archive-entry-gallery .media-gif video';
     const images = Array.from(document.querySelectorAll(selector));
     if (!images.length) return;
 
@@ -944,13 +949,29 @@
       </button>
       <div class="lightbox-stage">
         <img alt="Enlarged project image">
+        <video muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback hidden></video>
       </div>
       <button class="lightbox-control lightbox-control--next" type="button" aria-label="Next image">
         <span aria-hidden="true">&gt;</span>
       </button>
     `;
     document.body.appendChild(lightbox);
-    const lightboxImg = lightbox.querySelector('img');
+    const bigImage = lightbox.querySelector('img');
+    const bigVideo = lightbox.querySelector('video');
+    bigVideo.muted = true;
+    bigVideo.defaultMuted = true;
+    const isVideo = (media) => media.tagName === 'VIDEO';
+    const playBigVideo = () => {
+      const attempt = bigVideo.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+    };
+    const clearBigVideo = () => {
+      bigVideo.pause();
+      bigVideo.removeAttribute('src');
+      bigVideo.load();
+    };
+    // The element on screen: the large image, or the large video.
+    let lightboxImg = bigImage;
     const stage = lightbox.querySelector('.lightbox-stage');
     const closeButton = lightbox.querySelector('.lightbox-close');
     const prevButton = lightbox.querySelector('.lightbox-control--prev');
@@ -1032,10 +1053,11 @@
       lightbox.setAttribute('aria-hidden', 'true');
       lightbox.inert = true;
       resetImageTransform();
-      lightboxImg.removeAttribute('src');
+      bigImage.removeAttribute('src');
+      if (isVideo(lightboxImg)) clearBigVideo();
       document.body.classList.remove('overlay-open');
       if (lastFocusedElement instanceof HTMLElement) {
-        lastFocusedElement.focus();
+        lastFocusedElement.focus({ preventScroll: true });
       }
       lastFocusedElement = null;
     };
@@ -1077,8 +1099,19 @@
     };
     const preloadAround = (index) => {
       [0, 1, -1, 2, -2].forEach((offset) => {
-        entryFor(images[(index + offset + images.length) % images.length].src);
+        const media = images[(index + offset + images.length) % images.length];
+        if (!isVideo(media)) entryFor(media.src);
       });
+    };
+    // A video takes part in the transition with the frame it shows right now.
+    const videoEntry = (video) => {
+      if (video.readyState < 2 || !video.videoWidth) return null;
+      const scale = Math.min(1, TEXTURE_MAX / Math.max(video.videoWidth, video.videoHeight));
+      const small = document.createElement('canvas');
+      small.width = Math.max(1, Math.round(video.videoWidth * scale));
+      small.height = Math.max(1, Math.round(video.videoHeight * scale));
+      small.getContext('2d').drawImage(video, 0, 0, small.width, small.height);
+      return { small, ready: Promise.resolve() };
     };
 
     let swapGl = null;
@@ -1152,7 +1185,8 @@
     let swapToken = 0;
     const endSwap = () => {
       window.cancelAnimationFrame(swapFrame);
-      lightboxImg.style.visibility = '';
+      bigImage.style.visibility = '';
+      bigVideo.style.visibility = '';
       if (swapGl) swapGl.canvas.classList.remove('is-active');
     };
     const thresholdSwap = (oldRect, oldEntry, nextEntry) => {
@@ -1201,7 +1235,10 @@
         swapFrame = window.requestAnimationFrame(tick);
       };
       Promise.all([oldEntry.ready, nextEntry.ready]).then(() => {
-        if (lightboxImg.complete && lightboxImg.naturalWidth) window.requestAnimationFrame(start);
+        if (isVideo(lightboxImg)) {
+          if (lightboxImg.readyState >= 2) window.requestAnimationFrame(start);
+          else lightboxImg.addEventListener('loadeddata', () => window.requestAnimationFrame(start), { once: true });
+        } else if (lightboxImg.complete && lightboxImg.naturalWidth) window.requestAnimationFrame(start);
         else lightboxImg.addEventListener('load', () => window.requestAnimationFrame(start), { once: true });
       });
       // Never leave the image hidden for long if something goes wrong.
@@ -1218,14 +1255,31 @@
       const img = images[currentIndex];
       const previousSrc = lightboxImg.src;
       const previousRect = lightboxImg.getBoundingClientRect();
+      const previousEntry = wasOpen && previousSrc && previousSrc !== img.src
+        ? (isVideo(lightboxImg) ? videoEntry(lightboxImg) : entryFor(previousSrc))
+        : null;
+      const nextEntry = previousEntry && (isVideo(img) ? videoEntry(img) : entryFor(img.src));
       preloadAround(currentIndex);
-      if (wasOpen && previousSrc && previousSrc !== img.src) {
-        thresholdSwap(previousRect, entryFor(previousSrc), entryFor(img.src));
-      }
       resetImageTransform();
+      if (isVideo(lightboxImg)) clearBigVideo();
+      lightboxImg = isVideo(img) ? bigVideo : bigImage;
+      bigImage.hidden = isVideo(img);
+      bigVideo.hidden = !isVideo(img);
+      if (previousEntry && nextEntry) thresholdSwap(previousRect, previousEntry, nextEntry);
+      else { swapToken += 1; endSwap(); }
       showLightboxCaption(lightbox, img);
       lightboxImg.src = img.src;
-      lightboxImg.alt = img.alt || (isArchivePage ? 'Archive image' : 'Project image');
+      if (isVideo(img)) {
+        const startAt = img.currentTime || 0;
+        bigVideo.setAttribute('aria-label', img.dataset.title || 'Archive video');
+        bigVideo.addEventListener('loadedmetadata', () => {
+          try { bigVideo.currentTime = startAt; } catch (error) { /* start from the beginning */ }
+          playBigVideo();
+        }, { once: true });
+        playBigVideo();
+      } else {
+        bigImage.alt = img.alt || (isArchivePage ? 'Archive image' : 'Project image');
+      }
       lightbox.classList.add('is-visible');
       lightbox.setAttribute('aria-hidden', 'false');
       lightbox.inert = false;
@@ -1239,9 +1293,12 @@
     };
 
     images.forEach((img, index) => {
+      if (isVideo(img)) img.dataset.title = img.getAttribute('aria-label') || '';
       img.tabIndex = 0;
       img.setAttribute('role', 'button');
-      img.setAttribute('aria-label', `${img.alt || 'Project image'}. Open larger image.`);
+      img.setAttribute('aria-label', isVideo(img)
+        ? `${img.getAttribute('aria-label') || 'Video'}. Open larger video.`
+        : `${img.alt || 'Project image'}. Open larger image.`);
       img.addEventListener('click', () => {
         showAt(index);
       });
@@ -1461,7 +1518,7 @@
       gestureStartScale = null;
     });
 
-    lightboxImg.addEventListener('click', (event) => {
+    [bigImage, bigVideo].forEach((element) => element.addEventListener('click', (event) => {
       event.stopPropagation();
       if (suppressImageClick) {
         suppressImageClick = false;
@@ -1472,7 +1529,7 @@
       } else {
         zoomAt(event.clientX, event.clientY, touchLightboxQuery.matches ? 2.4 : 2.8);
       }
-    });
+    }));
 
     // Zoom buttons scale around the centre of the image.
     const zoomFromCentre = (factor) => {
@@ -2415,7 +2472,8 @@
           }
         });
       });
-      tryPlay(video);
+      // Large files (preload="none") only start loading when they come near the screen.
+      if (video.preload !== 'none' || !('IntersectionObserver' in window)) tryPlay(video);
     });
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver((entries) => {
@@ -2445,99 +2503,6 @@
     ['touchstart', 'pointerdown', 'click', 'scroll', 'keydown'].forEach((type) => {
       window.addEventListener(type, playAll, { passive: true, capture: true });
     });
-    // Click a video to see it large, in the same viewer style as the photos (arrows step through the videos).
-    const viewer = document.createElement('div');
-    viewer.className = 'image-lightbox video-lightbox';
-    viewer.setAttribute('role', 'dialog');
-    viewer.setAttribute('aria-modal', 'true');
-    viewer.setAttribute('aria-label', 'Video viewer');
-    viewer.setAttribute('aria-hidden', 'true');
-    viewer.inert = true;
-    viewer.tabIndex = -1;
-    viewer.innerHTML = `
-      <button class="lightbox-close" type="button" aria-label="Close video viewer"><span aria-hidden="true">×</span></button>
-      <button class="lightbox-control lightbox-control--prev" type="button" aria-label="Previous video"><span aria-hidden="true">&lt;</span></button>
-      <div class="lightbox-stage">
-        <video muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto"></video>
-      </div>
-      <button class="lightbox-control lightbox-control--next" type="button" aria-label="Next video"><span aria-hidden="true">&gt;</span></button>
-    `;
-    document.body.appendChild(viewer);
-    const bigVideo = viewer.querySelector('video');
-    bigVideo.muted = true;
-    bigVideo.defaultMuted = true;
-    let viewerIndex = 0;
-    let viewerOpener = null;
-    const viewerOpen = () => viewer.classList.contains('is-visible');
-    const playBig = () => {
-      const attempt = bigVideo.play();
-      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
-    };
-    const showVideo = (index) => {
-      viewerIndex = (index + videos.length) % videos.length;
-      const source = videos[viewerIndex];
-      showLightboxCaption(viewer, source);
-      bigVideo.src = source.currentSrc || source.src;
-      bigVideo.setAttribute('aria-label', source.getAttribute('aria-label') || 'Archive video');
-      bigVideo.addEventListener('loadedmetadata', () => {
-        try { bigVideo.currentTime = source.currentTime || 0; } catch (error) { /* start from the beginning */ }
-        playBig();
-      }, { once: true });
-      playBig();
-      if (!viewerOpen()) {
-        viewerOpener = document.activeElement;
-        viewer.classList.add('is-visible');
-        viewer.setAttribute('aria-hidden', 'false');
-        viewer.inert = false;
-        document.body.classList.add('overlay-open');
-        window.requestAnimationFrame(() => viewer.focus({ preventScroll: true }));
-      }
-    };
-    const closeVideo = () => {
-      viewer.classList.remove('is-visible');
-      viewer.setAttribute('aria-hidden', 'true');
-      viewer.inert = true;
-      bigVideo.pause();
-      bigVideo.removeAttribute('src');
-      bigVideo.load();
-      document.body.classList.remove('overlay-open');
-      if (viewerOpener instanceof HTMLElement) viewerOpener.focus({ preventScroll: true });
-      viewerOpener = null;
-    };
-    bigVideo.addEventListener('pause', () => { if (viewerOpen()) playBig(); });
-    videos.forEach((video, index) => {
-      video.tabIndex = 0;
-      video.setAttribute('role', 'button');
-      video.addEventListener('click', () => showVideo(index));
-      video.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          showVideo(index);
-        }
-      });
-    });
-    viewer.querySelector('.lightbox-close').addEventListener('click', (event) => { event.stopPropagation(); closeVideo(); });
-    viewer.querySelector('.lightbox-control--prev').addEventListener('click', (event) => { event.stopPropagation(); showVideo(viewerIndex - 1); });
-    viewer.querySelector('.lightbox-control--next').addEventListener('click', (event) => { event.stopPropagation(); showVideo(viewerIndex + 1); });
-    viewer.addEventListener('click', (event) => { if (event.target === viewer || event.target.classList.contains('lightbox-stage')) closeVideo(); });
-    document.addEventListener('keydown', (event) => {
-      if (!viewerOpen()) return;
-      if (event.key === 'Escape') closeVideo();
-      else if (event.key === 'ArrowLeft') showVideo(viewerIndex - 1);
-      else if (event.key === 'ArrowRight') showVideo(viewerIndex + 1);
-    });
-    let swipe = null;
-    viewer.addEventListener('touchstart', (event) => {
-      if (event.touches.length === 1) swipe = { x: event.touches[0].clientX, y: event.touches[0].clientY };
-    }, { passive: true });
-    viewer.addEventListener('touchend', (event) => {
-      if (!swipe || !event.changedTouches.length) return;
-      const dx = event.changedTouches[0].clientX - swipe.x;
-      const dy = event.changedTouches[0].clientY - swipe.y;
-      swipe = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) showVideo(viewerIndex + (dx < 0 ? 1 : -1));
-    }, { passive: true });
-
     // Safety net: some browsers silently drop a play() call.
     window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;

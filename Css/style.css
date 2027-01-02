@@ -6883,7 +6883,7 @@ body.page-archive .archive-rail {
   cursor: zoom-in;
 }
 
-.image-lightbox.video-lightbox video {
+.image-lightbox video {
   display: block;
   max-width: calc(100vw - 108px);
   max-height: calc(100vh - 24px);
@@ -6891,18 +6891,30 @@ body.page-archive .archive-rail {
   width: auto;
   height: auto;
   object-fit: contain;
+  cursor: zoom-in;
+  transform-origin: center center;
+  will-change: transform;
 }
 
-.image-lightbox.video-lightbox video::-webkit-media-controls-start-playback-button,
-.image-lightbox.video-lightbox video::-webkit-media-controls {
+.image-lightbox :is(img, video)[hidden] {
+  display: none !important;
+}
+
+.image-lightbox.is-image-zoomed video {
+  cursor: grab;
+}
+
+.image-lightbox video::-webkit-media-controls-start-playback-button,
+.image-lightbox video::-webkit-media-controls {
   display: none !important;
   -webkit-appearance: none;
 }
 
-@media (max-width: 650px) {
-  .image-lightbox.video-lightbox video {
-    max-width: calc(100vw - 68px);
-    max-height: calc(100dvh - 96px);
+@media (max-width: 650px), (hover: none) and (pointer: coarse) and (max-width: 900px) {
+  .image-lightbox video {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 140px);
+    touch-action: none;
   }
 }
 
@@ -7235,4 +7247,45 @@ main.page-project-overview {
     margin-bottom: 8px;
     font-size: 1.15rem;
   }
+}
+
+/* Year in the large view: small, in the pixel font like the other years. Above the text, or in the
+   bottom left corner when an image has no text. */
+.lightbox-caption .lightbox-year {
+  margin: 0 0 10px;
+  font-family: var(--title-font);
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.05em;
+}
+
+.image-lightbox:not(.has-caption) .lightbox-caption {
+  display: block;
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--black);
+}
+
+.image-lightbox:not(.has-caption) .lightbox-year {
+  margin: 0;
+}
+
+@media (max-width: 650px), (hover: none) and (pointer: coarse) and (max-width: 900px) {
+  .image-lightbox:not(.has-caption) .lightbox-caption {
+    bottom: calc(33px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.lightbox-caption a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.lightbox-caption a:is(:hover, :focus-visible) {
+  color: var(--accent-blue);
 }
