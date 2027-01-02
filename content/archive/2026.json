@@ -3,59 +3,85 @@
   "images": [
     {
       "image": "/Archive/2026/1.jpg",
-      "hidden": false
+      "hidden": false,
+      "title": "Silver paper relief 1",
+      "text": "An experiment with an abstract shape. I 3D printed the shape and used it to make an imprint in silver paper, so the surface picks up shadows and reflections."
     },
     {
       "image": "/Archive/2026/68.mp4",
       "hidden": false,
-      "name": "video red trees glitch"
+      "name": "video red trees glitch",
+      "title": "Experiment 1",
+      "text": "A photo of a tree with red leaves, set in motion with Slidinator, one of my apps on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html). The first of three experiments with the same photo."
     },
     {
       "image": "/Archive/2026/67.mp4",
       "hidden": false,
-      "name": "video light blue mirrored"
+      "name": "video light blue mirrored",
+      "title": "Experiment 2",
+      "text": "The same photo of the tree with red leaves, in a second experiment with Slidinator on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html)."
     },
     {
       "image": "/Archive/2026/66.mp4",
       "hidden": false,
-      "name": "video red glitch mirrored"
+      "name": "video red glitch mirrored",
+      "title": "Experiment 3",
+      "text": "The third experiment with the tree with red leaves, also made with Slidinator on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html)."
     },
     {
       "image": "/Archive/2026/64.webp",
-      "hidden": false
+      "hidden": false,
+      "title": "Silver paper relief 2",
+      "text": "Made in the same way as the first one: an abstract, 3D-printed shape leaves its imprint in silver paper and catches the light."
     },
     {
       "image": "/Archive/2026/69.mp4",
       "hidden": false,
-      "name": "video grey metal glitch"
+      "name": "video grey metal glitch",
+      "title": "Satellite dish",
+      "text": "A satellite dish on top of a building, set in motion with Slidinator on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html)."
     },
     {
       "image": "/Archive/2026/huh.jpg",
-      "hidden": false
+      "hidden": false,
+      "title": "Isolation experiment 1",
+      "text": "Made with Isolation, one of my apps on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html). The first of two different experiments."
     },
     {
       "image": "/Archive/2026/65.webp",
-      "hidden": false
+      "hidden": false,
+      "title": "Isolation experiment 2",
+      "text": "A second, different experiment made with Isolation on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html)."
     },
     {
       "image": "/Archive/2026/2.1.png",
-      "hidden": false
+      "hidden": false,
+      "title": "Momentinator still 1",
+      "text": "One of five stills made from video files with Momentinator, one of my apps on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html)."
     },
     {
       "image": "/Archive/2026/2.3.png",
-      "hidden": false
+      "hidden": false,
+      "title": "Momentinator still 2",
+      "text": "A still made from a video file with Momentinator on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html)."
     },
     {
       "image": "/Archive/2026/MotionStills-paint.png",
-      "hidden": false
+      "hidden": false,
+      "title": "Momentinator still 3",
+      "text": "A still made from a video file with Momentinator on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html)."
     },
     {
       "image": "/Archive/2026/MotionStills-3.png",
-      "hidden": false
+      "hidden": false,
+      "title": "Momentinator still 4",
+      "text": "A still made from a video file with Momentinator on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html)."
     },
     {
       "image": "/Archive/2026/MotionStills-4.png",
-      "hidden": false
+      "hidden": false,
+      "title": "Momentinator still 5",
+      "text": "A still made from a video file with Momentinator on [Accidental Graphics](https://overgrootoma.github.io/Accidental-Graphics/index.html)."
     },
     {
       "image": "/Archive/2026/4.jpg",
@@ -79,11 +105,15 @@
     },
     {
       "image": "/Archive/2026/6.jpg",
-      "hidden": false
+      "hidden": false,
+      "title": "No way back",
+      "text": "I started a Photoshop file and kept experimenting in a very destructive way, so I could never return to what I had made before. That way I kept running into new things. I made this image somewhere along the process and liked it enough to show it."
     },
     {
       "image": "/Archive/2026/63.webp",
-      "hidden": false
+      "hidden": false,
+      "title": "Horse",
+      "text": "A photo collage and photo experiment in which you can see the movement. In the middle stands a small toy horse. I edited the image further and added the word as playful lettering."
     }
   ]
 }

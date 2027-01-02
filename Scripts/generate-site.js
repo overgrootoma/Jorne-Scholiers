@@ -744,7 +744,13 @@ function collectionPreviewPath(baseDirName, item) {
 function archiveCaption(entry) {
   if (!entry?.title && !entry?.text) return '';
   return `
-        <div class="archive-caption" hidden>${entry.title ? `<h2>${escapeHtml(entry.title)}</h2>` : ''}${textToHtml(entry.text)}</div>`;
+        <div class="archive-caption" hidden>${entry.title ? `<h2>${escapeHtml(entry.title)}</h2>` : ''}${archiveTextToHtml(entry.text)}</div>`;
+}
+
+// [word](https://...) in an archive text becomes a link.
+function archiveTextToHtml(text) {
+  return textToHtml(text)
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 }
 
 // Path of a file in a year folder; files picked in the CMS can also sit elsewhere ("/Archive/...").
@@ -781,9 +787,10 @@ function renderCollectionIndex(items, {
     .map((item) => {
       const accent = item.accent || palette[0];
       const markerText = railTextColor(accent);
-      // "gif_videos" in page.json: videos shown in the grid like a gif (autoplay, muted, loop, no controls).
-      const gifVideos = new Set((Array.isArray(item.pageConfig?.gif_videos) ? item.pageConfig.gif_videos : [])
-        .filter((file) => item.otherFiles.includes(file)));
+      // Videos shown in the grid like a gif (autoplay, muted, loop, no controls): every video with a row
+      // in the CMS, or "gif_videos" in page.json. They open large in the same viewer as the images.
+      const gifVideos = new Set(item.otherFiles.filter((file) => videoExts.has(path.extname(file).toLowerCase())
+        && (item.entries?.has(file) || (item.pageConfig?.gif_videos || []).includes(file))));
       const orderedImages = orderFilesByPreference([...gifVideos, ...item.images], item.pageConfig?.image_order);
       const orderedOtherFiles = orderFilesByPreference(item.otherFiles.filter((file) => !gifVideos.has(file)), item.pageConfig?.other_file_order);
       const gallery = orderedImages
@@ -802,7 +809,7 @@ function renderCollectionIndex(items, {
             return `
       <figure data-span="${videoSpan}" class="media-gif">
         <div class="media-frame">
-          <video src="${src}" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="${escapeHtml(entry?.title || `${item.title} video`)}"></video>
+          <video src="${src}" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="${fs.statSync(path.join(root, ...collectionFileParts(baseDirName, item, file))).size > 8e6 ? 'none' : 'auto'}" aria-label="${escapeHtml(entry?.title || `${item.title} video`)}"></video>
         </div>${archiveCaption(entry)}
       </figure>`;
           }
@@ -875,7 +882,7 @@ function renderCollectionIndex(items, {
         : '';
       const yearLabel = archiveSortValue(item) || item.title;
       return `
-    <article class="archive-entry" id="${sectionPrefix}-${item.slug}" style="--archive-accent: ${accent}; --archive-marker-text: ${markerText}">
+    <article class="archive-entry" data-year="${escapeHtml(String(yearLabel))}" id="${sectionPrefix}-${item.slug}" style="--archive-accent: ${accent}; --archive-marker-text: ${markerText}">
       <div class="archive-entry-content">
         <section class="detail-gallery archive-entry-gallery">
           ${gallery || '<div class="empty-state">No images yet.</div>'}

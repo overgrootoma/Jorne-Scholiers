@@ -272,7 +272,7 @@ content:
             type: string
           - name: text
             label: Text (optional)
-            description: A short explanation, shown next to the image when a visitor opens it large. One enter = new line, an empty line = new paragraph.
+            description: A short explanation, shown next to the image when a visitor opens it large. One enter = new line, an empty line = new paragraph. Link on a word = [word](https://website.com). The year is added automatically.
             type: text
           - name: hidden
             label: Hide this image
