@@ -1,6 +1,7 @@
 // PREVIEW: the 3D logo (images/3d-logo.glb) as a big, light grey background on the homepage.
-// It flies around the screen, bounces off the edges (squashing a little, like a ball),
-// and always moves away from the mouse (on phones: away from your finger).
+// It floats around like a real object: it bounces off the edges of the screen, and only the
+// side that hits the edge dents in a little and springs back. It calmly moves away from the mouse.
+// Clicking a link: the logo glides to its corner spot, the page turns blue, the next page opens.
 const MODEL_URL = 'images/3d-logo.glb';
 const DRACO_URL = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 
@@ -8,10 +9,12 @@ const CRUISE = 0.05;      // normal speed, in screen widths per second (calm)
 const MAX_SPEED = 2.2;    // at most this many times the normal speed, also when fleeing
 const FLEE_RADIUS = 0.22; // how close the mouse may come (screen widths, measured from the logo's edge)
 const FLEE_FORCE = 0.35;  // how gently it moves away from the mouse
-const WALL = 7;           // softness of the edges: lower is softer (it sinks in further, then springs back)
-const SQUISH = 2.2;       // how much it squishes against an edge
-const SPRING = 38;        // how fast it springs back into shape (low = jelly)
-const DAMP = 7;           // how quickly the jiggle settles
+const BOUNCE = 0.94;      // how much speed it keeps after hitting an edge
+const DENT = 0.05;        // how deep the hit side dents in, relative to the logo's width
+const DENT_BAND = 0.22;   // how far the dent reaches into the logo, relative to its width
+const DENT_SPRING = 90;   // how fast the dent springs back out
+const DENT_DAMP = 7;      // how quickly the dent stops wobbling
+const SPIN = 0.6;         // how much a glancing hit makes it turn (kept small)
 
 const canvas = document.querySelector('.home-bg-canvas');
 
@@ -73,19 +76,48 @@ const start = async () => {
   model.position.sub(box.getCenter(new THREE.Vector3()));
   const unit = new THREE.Group();
   unit.add(model);
-  unit.scale.setScalar(1 / size.x);
   const ratio = size.y / size.x; // height of the logo relative to its width
 
-  // squash: the outer group is stretched/squashed; spin: small tilt and wobble.
-  const squash = new THREE.Group();
-  const spin = new THREE.Group();
-  spin.add(unit);
-  squash.add(spin);
-  scene.add(squash);
+  const body = new THREE.Group(); // position and turn of the logo
+  body.add(unit);
+  scene.add(body);
+
+  // Dents: the shader pushes the part of the logo near the side that hit the edge inwards.
+  // x/y/z/w = left, right, bottom, top.
+  const dentUniforms = {
+    uDent: { value: new THREE.Vector4() },  // how deep each side is dented (world units)
+    uEdge: { value: new THREE.Vector4() },  // where each side of the logo is now (world units)
+    uBand: { value: 0.1 },                  // how far in the dent reaches (world units)
+  };
+  model.traverse((node) => {
+    if (!node.isMesh) return;
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    materials.forEach((material) => {
+      material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, dentUniforms);
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `#include <common>
+uniform vec4 uDent;
+uniform vec4 uEdge;
+uniform float uBand;`)
+          .replace('#include <project_vertex>', `vec4 worldDent = modelMatrix * vec4( transformed, 1.0 );
+float dentR = clamp( ( worldDent.x - ( uEdge.y - uBand ) ) / uBand, 0.0, 1.0 );
+float dentL = clamp( ( ( uEdge.x + uBand ) - worldDent.x ) / uBand, 0.0, 1.0 );
+float dentT = clamp( ( worldDent.y - ( uEdge.w - uBand ) ) / uBand, 0.0, 1.0 );
+float dentB = clamp( ( ( uEdge.z + uBand ) - worldDent.y ) / uBand, 0.0, 1.0 );
+worldDent.x += uDent.x * dentL * dentL - uDent.y * dentR * dentR;
+worldDent.y += uDent.z * dentB * dentB - uDent.w * dentT * dentT;
+vec4 mvPosition = viewMatrix * worldDent;
+gl_Position = projectionMatrix * mvPosition;`);
+      };
+      material.needsUpdate = true;
+    });
+  });
 
   // Screen in world units (at depth 0) and the logo's size.
   const view = { w: 1, h: 1 };
   let logoW = 1;
+  const applySize = () => unit.scale.setScalar(logoW / size.x);
   const resize = () => {
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
@@ -97,8 +129,7 @@ const start = async () => {
     // Big: about 60% of the screen width (90% on phones), but never taller than half the screen.
     const share = width < 700 ? 0.9 : 0.6;
     logoW = Math.min(view.w * share, (view.h * 0.5) / ratio);
-    squash.scale.setScalar(1);
-    unit.scale.setScalar(logoW / size.x);
+    applySize();
   };
   resize();
 
@@ -106,7 +137,9 @@ const start = async () => {
   const pos = new THREE.Vector2(0, 0);
   const angle = Math.random() * Math.PI * 2;
   const vel = new THREE.Vector2(Math.cos(angle), Math.sin(angle)).multiplyScalar(CRUISE * view.w);
-  const def = { x: 0, y: 0, vx: 0, vy: 0 }; // squash amounts and their speed
+  let turn = 0;      // rotation in the screen plane
+  let turnVel = 0;
+  const dents = [0, 0, 0, 0].map(() => ({ d: 0, v: 0 })); // left, right, bottom, top
   const mouse = { x: 0, y: 0, active: false };
 
   const toWorld = (clientX, clientY) => {
@@ -121,9 +154,22 @@ const start = async () => {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const step = (dt) => {
+  // Half width/height of the logo as it is turned now.
+  const extents = () => {
     const halfW = logoW / 2;
     const halfH = (logoW * ratio) / 2;
+    const c = Math.abs(Math.cos(turn));
+    const s = Math.abs(Math.sin(turn));
+    return { hx: halfW * c + halfH * s, hy: halfW * s + halfH * c, halfW, halfH };
+  };
+
+  const hit = (index, speed) => {
+    const cruise = CRUISE * view.w;
+    dents[index].v += Math.min(speed / cruise, 3) * DENT * logoW * 14;
+  };
+
+  const step = (dt) => {
+    const { hx, hy, halfW, halfH } = extents();
     const cruise = CRUISE * view.w;
 
     // Drift gently away from the mouse: the closer it comes, the more it eases away.
@@ -135,7 +181,7 @@ const start = async () => {
       const edge = dist - dist / Math.max(inside, 0.0001);
       const reach = FLEE_RADIUS * view.w;
       if (edge < reach && dist > 0.0001) {
-        const near = 1 - Math.max(edge, -reach) / reach; // 0 far away, up to 2 on top of it
+        const near = 1 - Math.max(edge, -reach) / reach;
         const push = near * near * FLEE_FORCE * view.w;
         vel.x += (dx / dist) * push * dt;
         vel.y += (dy / dist) * push * dt;
@@ -149,30 +195,45 @@ const start = async () => {
 
     pos.addScaledVector(vel, dt);
 
-    // Soft, squishy edges: it sinks in a little, squishes flat against the edge and springs back.
-    const maxX = Math.max(0, view.w / 2 - halfW);
-    const maxY = Math.max(0, view.h / 2 - halfH);
-    const overX = Math.max(0, Math.abs(pos.x) - maxX);
-    const overY = Math.max(0, Math.abs(pos.y) - maxY);
-    if (overX > 0) vel.x -= Math.sign(pos.x) * overX * WALL * WALL * dt;
-    if (overY > 0) vel.y -= Math.sign(pos.y) * overY * WALL * WALL * dt;
-    // Never sink in more than a third of the logo.
-    pos.x = THREE.MathUtils.clamp(pos.x, -(maxX + halfW / 3), maxX + halfW / 3);
-    pos.y = THREE.MathUtils.clamp(pos.y, -(maxY + halfH / 3), maxY + halfH / 3);
+    // Bounce off the edges like a solid object. A glancing hit gives it a small turn.
+    const right = view.w / 2;
+    const top = view.h / 2;
+    if (pos.x + hx > right && vel.x > 0) {
+      pos.x = right - hx; hit(1, vel.x); turnVel -= (vel.y / logoW) * SPIN; vel.x = -vel.x * BOUNCE;
+    } else if (pos.x - hx < -right && vel.x < 0) {
+      pos.x = -right + hx; hit(0, -vel.x); turnVel += (vel.y / logoW) * SPIN; vel.x = -vel.x * BOUNCE;
+    }
+    if (pos.y + hy > top && vel.y > 0) {
+      pos.y = top - hy; hit(3, vel.y); turnVel += (vel.x / logoW) * SPIN; vel.y = -vel.y * BOUNCE;
+    } else if (pos.y - hy < -top && vel.y < 0) {
+      pos.y = -top + hy; hit(2, -vel.y); turnVel -= (vel.x / logoW) * SPIN; vel.y = -vel.y * BOUNCE;
+    }
+    // Stay inside, also after the window got smaller.
+    pos.x = THREE.MathUtils.clamp(pos.x, -Math.max(0, right - hx), Math.max(0, right - hx));
+    pos.y = THREE.MathUtils.clamp(pos.y, -Math.max(0, top - hy), Math.max(0, top - hy));
 
-    // Shape: flattened against the edge it presses into, a bit wider the other way; jelly spring.
-    const pressX = (overX / halfW) * SQUISH;
-    const pressY = (overY / halfH) * SQUISH;
-    const goalX = -pressX + pressY * 0.5;
-    const goalY = -pressY + pressX * 0.5;
-    def.vx += (SPRING * (goalX - def.x) - DAMP * def.vx) * dt;
-    def.vy += (SPRING * (goalY - def.y) - DAMP * def.vy) * dt;
-    def.x = THREE.MathUtils.clamp(def.x + def.vx * dt, -0.4, 0.4);
-    def.y = THREE.MathUtils.clamp(def.y + def.vy * dt, -0.4, 0.4);
+    // Turning slows down and slowly settles back to upright.
+    turnVel += (-turn * 0.6 - turnVel * 0.9) * dt;
+    turn = THREE.MathUtils.clamp(turn + turnVel * dt, -0.12, 0.12);
+
+    // Dents spring back out.
+    dents.forEach((dent) => {
+      dent.v += (-DENT_SPRING * dent.d - DENT_DAMP * dent.v) * dt;
+      dent.d = THREE.MathUtils.clamp(dent.d + dent.v * dt, -0.2 * DENT * logoW, 2.5 * DENT * logoW);
+    });
+  };
+
+  const place = () => {
+    body.position.set(pos.x, pos.y, 0);
+    body.rotation.z = turn;
+    const { hx, hy } = extents();
+    dentUniforms.uEdge.value.set(pos.x - hx, pos.x + hx, pos.y - hy, pos.y + hy);
+    dentUniforms.uDent.value.set(dents[0].d, dents[1].d, dents[2].d, dents[3].d);
+    dentUniforms.uBand.value = DENT_BAND * logoW;
   };
 
   // Clicking a link: the logo glides to the corner where it sits on the other pages,
-  // the page fades away, and then the next page opens.
+  // the page fades away, the blue transition covers the screen, then the next page opens.
   let flight = null;
   const slot = document.querySelector('.site-logo-slot');
   const cornerTarget = () => {
@@ -192,14 +253,37 @@ const start = async () => {
     };
   };
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - ((-2 * k + 2) ** 3) / 2);
-  const flyTo = (href) => {
+
+  const goBlue = (href, clientX, clientY) => {
+    const x = Math.round((clientX / window.innerWidth) * 100);
+    const y = Math.round((clientY / window.innerHeight) * 100);
+    const overlay = document.querySelector('.page-swoosh');
+    try {
+      // Tell the next page to keep the blue until its 3D logo is ready.
+      sessionStorage.setItem('swoosh', JSON.stringify({ x, y, t: Date.now(), logo: true }));
+    } catch (err) {
+      // Private mode: the next page simply appears without the transition.
+    }
+    if (!overlay || reduceMotion) {
+      window.location.href = href;
+      return;
+    }
+    overlay.style.setProperty('--swoosh-x', `${x}%`);
+    overlay.style.setProperty('--swoosh-y', `${y}%`);
+    overlay.classList.add('is-active');
+    window.setTimeout(() => { window.location.href = href; }, 460);
+  };
+
+  const flyTo = (href, clientX, clientY) => {
     if (flight) return;
     flight = {
       start: performance.now(),
       duration: 850,
-      from: { x: pos.x, y: pos.y, w: logoW, rx: spin.rotation.x, ry: spin.rotation.y, rz: spin.rotation.z, dx: def.x, dy: def.y },
+      from: { x: pos.x, y: pos.y, w: logoW, turn, dents: dents.map((d) => d.d) },
       to: cornerTarget(),
       href,
+      clientX,
+      clientY,
     };
     document.body.classList.add('is-leaving');
     if (reduceMotion) requestAnimationFrame(render);
@@ -210,13 +294,12 @@ const start = async () => {
     const { from, to } = flight;
     pos.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
     logoW = from.w + (to.w - from.w) * e;
-    unit.scale.setScalar(logoW / size.x);
-    def.x = from.dx * (1 - e);
-    def.y = from.dy * (1 - e);
-    spin.rotation.set(from.rx * (1 - e), from.ry * (1 - e), from.rz * (1 - e));
+    applySize();
+    turn = from.turn * (1 - e);
+    dents.forEach((dent, i) => { dent.d = from.dents[i] * (1 - e); dent.v = 0; });
     if (k >= 1 && !flight.done) {
       flight.done = true;
-      window.setTimeout(() => { window.location.href = flight.href; }, 60);
+      goBlue(flight.href, flight.clientX, flight.clientY);
     }
   };
 
@@ -231,7 +314,8 @@ const start = async () => {
     if (!/(\.html|\/)$/.test(url.pathname)) return;
     if (url.pathname === window.location.pathname) return;
     event.preventDefault();
-    flyTo(url.href);
+    const rect = link.getBoundingClientRect();
+    flyTo(url.href, event.clientX || rect.left + rect.width / 2, event.clientY || rect.top + rect.height / 2);
   }, true);
 
   // Coming back with the browser's back button: start floating again.
@@ -239,22 +323,20 @@ const start = async () => {
     if (!event.persisted) return;
     flight = null;
     document.body.classList.remove('is-leaving');
+    document.querySelector('.page-swoosh')?.classList.remove('is-active');
     resize();
     last = performance.now();
     requestAnimationFrame(render);
   });
 
   let last = performance.now();
-  let t = 0;
   let running = true;
-  const render = (now) => {
+  function render(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    t += dt;
     if (flight) {
       flyStep(now);
-      squash.position.set(pos.x, pos.y, 0);
-      squash.scale.set(1 + def.x, 1 + def.y, 1);
+      place();
       renderer.render(scene, camera);
       if (!flight.done) requestAnimationFrame(render);
       return;
@@ -264,21 +346,10 @@ const start = async () => {
       const sub = 3;
       for (let i = 0; i < sub; i += 1) step(dt / sub);
     }
-    // Keep the squished side against the edge instead of shrinking away from it.
-    const hw = (logoW / 2) * (1 + def.x);
-    const hh = ((logoW * ratio) / 2) * (1 + def.y);
-    const px = THREE.MathUtils.clamp(pos.x, -view.w / 2 + hw, view.w / 2 - hw);
-    const py = THREE.MathUtils.clamp(pos.y, -view.h / 2 + hh, view.h / 2 - hh);
-    squash.position.set(px, py, 0);
-    squash.scale.set(1 + def.x, 1 + def.y, 1 + (def.x + def.y) * 0.3);
-    // Lean into the direction it flies, with a slow turn.
-    // Only a very slight, slow sway.
-    spin.rotation.z += (THREE.MathUtils.clamp(vel.y / (CRUISE * view.w * 20), -0.04, 0.04) - spin.rotation.z) * Math.min(1, dt * 2);
-    spin.rotation.y = reduceMotion ? 0 : Math.sin(t * 0.25) * 0.08;
-    spin.rotation.x = reduceMotion ? 0 : Math.sin(t * 0.19 + 1) * 0.04;
+    place();
     renderer.render(scene, camera);
     if (running && !reduceMotion) requestAnimationFrame(render);
-  };
+  }
 
   document.addEventListener('visibilitychange', () => {
     const wasRunning = running;

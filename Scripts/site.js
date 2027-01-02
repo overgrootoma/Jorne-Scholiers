@@ -2222,7 +2222,22 @@
       window.requestAnimationFrame(() => window.requestAnimationFrame(() => root.classList.add('swoosh-out')));
       window.setTimeout(() => root.classList.remove('swoosh-in', 'swoosh-out'), 700);
     };
-    openPage();
+    // Keep the blue until the 3D logo is in place (at most 2.5 s), so the page opens with the
+    // 3D logo already there instead of the flat logo first.
+    const logoSlot = document.querySelector('.site-logo-slot');
+    if (root.classList.contains('swoosh-in') && logoSlot?.querySelector('.site-logo-canvas') && !logoSlot.classList.contains('has-3d-logo') && !reduceMotion) {
+      let opened = false;
+      const openOnce = () => {
+        if (opened) return;
+        opened = true;
+        openPage();
+      };
+      document.addEventListener('logo3d:ready', openOnce, { once: true });
+      document.addEventListener('logo3d:failed', openOnce, { once: true });
+      window.setTimeout(openOnce, 2500);
+    } else {
+      openPage();
+    }
 
     const overlay = document.createElement('div');
     overlay.className = 'page-swoosh';

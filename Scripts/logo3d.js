@@ -118,15 +118,24 @@ const start = async () => {
   resize();
   renderer.render(scene, camera);
   slot.classList.add('has-3d-logo');
+  // Tell the page transition (site.js) that the 3D logo is on screen, so the blue can open.
+  requestAnimationFrame(() => document.dispatchEvent(new Event('logo3d:ready')));
 };
 
-const begin = () => start().catch((err) => {
+const begin = () => start().then(() => {
+  if (!slot?.classList.contains('has-3d-logo')) document.dispatchEvent(new Event('logo3d:failed'));
+}).catch((err) => {
   // Keep the flat logo when something goes wrong.
   console.warn('3D logo not available:', err);
+  document.dispatchEvent(new Event('logo3d:failed'));
 });
 
-// Load after the page itself, so the 3D logo never slows down the content.
-if (document.readyState === 'complete') {
+// Arriving through the blue page transition: load the 3D logo straight away, behind the blue,
+// so the page opens with the 3D logo already in place (no flat logo in between).
+// Otherwise load it after the page itself, so it never slows down the content.
+if (document.documentElement.classList.contains('swoosh-in')) {
+  begin();
+} else if (document.readyState === 'complete') {
   ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(begin);
 } else {
   window.addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(begin));
