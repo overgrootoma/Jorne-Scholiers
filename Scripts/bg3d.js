@@ -4,12 +4,14 @@
 const MODEL_URL = 'images/3d-logo.glb';
 const DRACO_URL = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 
-const CRUISE = 0.14;      // normal speed, in screen widths per second
-const FLEE_RADIUS = 0.28; // how close the mouse may come (screen widths, measured from the logo's edge)
-const FLEE_FORCE = 2.6;   // how hard it pushes away from the mouse
-const SQUASH = 0.9;       // how much it squashes on a bounce
-const SPRING = 170;       // how fast it springs back into shape
-const DAMP = 9;           // how quickly the wobble stops
+const CRUISE = 0.05;      // normal speed, in screen widths per second (calm)
+const MAX_SPEED = 2.2;    // at most this many times the normal speed, also when fleeing
+const FLEE_RADIUS = 0.22; // how close the mouse may come (screen widths, measured from the logo's edge)
+const FLEE_FORCE = 0.35;  // how gently it moves away from the mouse
+const WALL = 7;           // softness of the edges: lower is softer (it sinks in further, then springs back)
+const SQUISH = 2.2;       // how much it squishes against an edge
+const SPRING = 38;        // how fast it springs back into shape (low = jelly)
+const DAMP = 7;           // how quickly the jiggle settles
 
 const canvas = document.querySelector('.home-bg-canvas');
 
@@ -122,57 +124,51 @@ const start = async () => {
   const step = (dt) => {
     const halfW = logoW / 2;
     const halfH = (logoW * ratio) / 2;
+    const cruise = CRUISE * view.w;
 
-    // Run away from the mouse: the closer it is to the logo, the harder the push.
+    // Drift gently away from the mouse: the closer it comes, the more it eases away.
     if (mouse.active) {
       const dx = pos.x - mouse.x;
       const dy = pos.y - mouse.y;
-      // Distance from the mouse to the logo's edge (roughly, as an ellipse).
-      const nx = dx / halfW;
-      const ny = dy / halfH;
-      const inside = Math.hypot(nx, ny);
+      const inside = Math.hypot(dx / halfW, dy / halfH);
       const dist = Math.hypot(dx, dy);
       const edge = dist - dist / Math.max(inside, 0.0001);
       const reach = FLEE_RADIUS * view.w;
       if (edge < reach && dist > 0.0001) {
-        const push = (1 - Math.max(edge, -reach) / reach) * FLEE_FORCE * view.w;
+        const near = 1 - Math.max(edge, -reach) / reach; // 0 far away, up to 2 on top of it
+        const push = near * near * FLEE_FORCE * view.w;
         vel.x += (dx / dist) * push * dt;
         vel.y += (dy / dist) * push * dt;
       }
     }
 
-    // Drift back to cruising speed (never stops, never races off).
+    // Ease back to the calm cruising speed.
     const speed = vel.length() || 0.0001;
-    const cruise = CRUISE * view.w;
-    const maxSpeed = cruise * 6;
-    const target = THREE.MathUtils.clamp(speed + (cruise - speed) * Math.min(1, dt * 1.2), cruise * 0.6, maxSpeed);
+    const target = THREE.MathUtils.clamp(speed + (cruise - speed) * Math.min(1, dt * 0.6), cruise * 0.5, cruise * MAX_SPEED);
     vel.multiplyScalar(target / speed);
 
     pos.addScaledVector(vel, dt);
 
-    // Bounce off the edges of the screen, and squash on impact.
+    // Soft, squishy edges: it sinks in a little, squishes flat against the edge and springs back.
     const maxX = Math.max(0, view.w / 2 - halfW);
     const maxY = Math.max(0, view.h / 2 - halfH);
-    if (pos.x > maxX || pos.x < -maxX) {
-      pos.x = THREE.MathUtils.clamp(pos.x, -maxX, maxX);
-      const hit = Math.abs(vel.x) / cruise;
-      vel.x = -vel.x;
-      def.vx -= SQUASH * Math.min(hit, 3);
-      def.vy += SQUASH * 0.6 * Math.min(hit, 3);
-    }
-    if (pos.y > maxY || pos.y < -maxY) {
-      pos.y = THREE.MathUtils.clamp(pos.y, -maxY, maxY);
-      const hit = Math.abs(vel.y) / cruise;
-      vel.y = -vel.y;
-      def.vy -= SQUASH * Math.min(hit, 3);
-      def.vx += SQUASH * 0.6 * Math.min(hit, 3);
-    }
+    const overX = Math.max(0, Math.abs(pos.x) - maxX);
+    const overY = Math.max(0, Math.abs(pos.y) - maxY);
+    if (overX > 0) vel.x -= Math.sign(pos.x) * overX * WALL * WALL * dt;
+    if (overY > 0) vel.y -= Math.sign(pos.y) * overY * WALL * WALL * dt;
+    // Never sink in more than a third of the logo.
+    pos.x = THREE.MathUtils.clamp(pos.x, -(maxX + halfW / 3), maxX + halfW / 3);
+    pos.y = THREE.MathUtils.clamp(pos.y, -(maxY + halfH / 3), maxY + halfH / 3);
 
-    // Jelly spring back into shape.
-    def.vx += (-SPRING * def.x - DAMP * def.vx) * dt;
-    def.vy += (-SPRING * def.y - DAMP * def.vy) * dt;
-    def.x = THREE.MathUtils.clamp(def.x + def.vx * dt, -0.35, 0.35);
-    def.y = THREE.MathUtils.clamp(def.y + def.vy * dt, -0.35, 0.35);
+    // Shape: flattened against the edge it presses into, a bit wider the other way; jelly spring.
+    const pressX = (overX / halfW) * SQUISH;
+    const pressY = (overY / halfH) * SQUISH;
+    const goalX = -pressX + pressY * 0.5;
+    const goalY = -pressY + pressX * 0.5;
+    def.vx += (SPRING * (goalX - def.x) - DAMP * def.vx) * dt;
+    def.vy += (SPRING * (goalY - def.y) - DAMP * def.vy) * dt;
+    def.x = THREE.MathUtils.clamp(def.x + def.vx * dt, -0.4, 0.4);
+    def.y = THREE.MathUtils.clamp(def.y + def.vy * dt, -0.4, 0.4);
   };
 
   // Clicking a link: the logo glides to the corner where it sits on the other pages,
@@ -268,12 +264,18 @@ const start = async () => {
       const sub = 3;
       for (let i = 0; i < sub; i += 1) step(dt / sub);
     }
-    squash.position.set(pos.x, pos.y, 0);
+    // Keep the squished side against the edge instead of shrinking away from it.
+    const hw = (logoW / 2) * (1 + def.x);
+    const hh = ((logoW * ratio) / 2) * (1 + def.y);
+    const px = THREE.MathUtils.clamp(pos.x, -view.w / 2 + hw, view.w / 2 - hw);
+    const py = THREE.MathUtils.clamp(pos.y, -view.h / 2 + hh, view.h / 2 - hh);
+    squash.position.set(px, py, 0);
     squash.scale.set(1 + def.x, 1 + def.y, 1 + (def.x + def.y) * 0.3);
     // Lean into the direction it flies, with a slow turn.
-    spin.rotation.z = THREE.MathUtils.clamp(vel.y / (CRUISE * view.w * 8), -0.2, 0.2);
-    spin.rotation.y = reduceMotion ? 0 : Math.sin(t * 0.5) * 0.35 + THREE.MathUtils.clamp(vel.x / (CRUISE * view.w * 6), -0.3, 0.3);
-    spin.rotation.x = reduceMotion ? 0 : Math.sin(t * 0.37 + 1) * 0.15;
+    // Only a very slight, slow sway.
+    spin.rotation.z += (THREE.MathUtils.clamp(vel.y / (CRUISE * view.w * 20), -0.04, 0.04) - spin.rotation.z) * Math.min(1, dt * 2);
+    spin.rotation.y = reduceMotion ? 0 : Math.sin(t * 0.25) * 0.08;
+    spin.rotation.x = reduceMotion ? 0 : Math.sin(t * 0.19 + 1) * 0.04;
     renderer.render(scene, camera);
     if (running && !reduceMotion) requestAnimationFrame(render);
   };
