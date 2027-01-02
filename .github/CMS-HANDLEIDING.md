@@ -141,21 +141,18 @@ komt dan op volle breedte op die plek. Zonder dat blok staat ze na alle foto's.
 
 **Tags** zijn de kleine blauwe blokjes onder de projecttitel, bv. `book`, `album art`,
 `installation`. Je past ze aan bij **Tags (blue blocks)**, één woord of korte term per regel.
-De **One-liner** verschijnt samen met het jaar en de naam in de foto op de Projects-pagina
-(zie 6). Op de projectpagina zelf staat ze alleen als het project geen tags heeft.
+De **One-liner** staat op de projectpagina, maar alleen als het project geen tags heeft.
 
 ## 6. De Projects-pagina
 
 Op de Projects-pagina staan alle projecten als foto's in een raster, rand aan rand
-(3 naast elkaar op een computer, 1 per rij op een telefoon). Per project is dat de
-**Overview image**, of de **Cover image** als die leeg is. Hetzelfde beeld staat ook op de
-homepage op een telefoon.
+(3 naast elkaar op een computer, 2 op een telefoon). Per project is dat de
+**Overview image**, of de **Cover image** als die leeg is.
 
-- Elk vakje is 4:3. De foto wordt nooit bijgesneden: ze staat helemaal in beeld, onderaan
-  het vakje. Een gewone foto werkt, een uitgeknipte PNG/WebP zonder achtergrond ook.
-- Beweeg je over een foto, dan verschijnen het jaar, de naam (of de **Short title**) en de
-  one-liner in de foto, in zwart of wit naargelang wat eronder ligt. Op een telefoon staan ze
-  er altijd.
+- De foto vult het hele vakje: 4:3 op een computer, vierkant op een telefoon. De randen kunnen
+  dus wegvallen. Kies een volledige foto (± 1600 px breed), geen uitgeknipte PNG.
+- In het midden staat groot de naam van het project (of de **Short title**). Het jaar en de
+  one-liner staan er niet bij.
 - De volgorde is die van **Position**.
 
 ## 7. Showreel (optioneel)
