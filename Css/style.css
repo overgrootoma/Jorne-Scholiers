@@ -6159,14 +6159,23 @@ body.page-detail .project-information-toggle__title {
   opacity: 1;
 }
 
-/* Arriving through the blue transition: the 3D logo appears at once behind the blue (no fade),
-   and the flat logo stays hidden while the blue waits for it. */
+/* Arriving through the blue transition: the 3D logo appears at once (no fade), and the blue
+   waits for it; meanwhile the flat logo holds its place. */
 html.swoosh-in .site-logo-canvas {
   transition: none;
 }
 
+/* The logo stays visible above the blue page transition, on both pages. */
+html.swoosh-leaving .site-logo-slot,
+html.swoosh-in .site-logo-slot {
+  z-index: 10001;
+}
+
 html.swoosh-in .site-logo-slot:not(.has-3d-logo) img {
-  opacity: 0;
+  /* Still loading the 3D logo: show the flat one at the exact same size, so it never disappears. */
+  object-position: 50% 50% !important;
+  transform: scale(0.926);
+  transform-origin: 50% 50%;
 }
 
 /* Footer a bit smaller on every page. */

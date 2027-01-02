@@ -101,6 +101,7 @@ const start = async () => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduceMotion) {
     window.addEventListener('pointermove', (event) => {
+      if (leaving) return;
       const rect = slot.getBoundingClientRect();
       const dx = (event.clientX - (rect.left + rect.width / 2)) / window.innerWidth;
       const dy = (event.clientY - (rect.top + rect.height / 2)) / window.innerHeight;
@@ -111,6 +112,90 @@ const start = async () => {
   }
 
   window.addEventListener('resize', () => {
+    resize();
+    requestRender();
+  });
+
+  // Going back to the homepage: the page turns blue and the logo glides, above the blue,
+  // from its corner to the middle, where the homepage shows it big in the background.
+  let leaving = false;
+  const ratio = size.y / size.x;
+  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - ((-2 * k + 2) ** 3) / 2);
+  const homeTarget = () => {
+    // Same size as the homepage background logo (Scripts/bg3d.js), with the margins this slot uses.
+    const share = window.innerWidth < 700 ? 0.9 : 0.6;
+    const logoPx = Math.min(window.innerWidth * share, (window.innerHeight * 0.5) / ratio);
+    const width = logoPx * 1.08;
+    const height = logoPx * ratio * 1.1;
+    return { left: (window.innerWidth - width) / 2, top: (window.innerHeight - height) / 2, width, height };
+  };
+  const flyHome = (href, clientX, clientY) => {
+    leaving = true;
+    const root = document.documentElement;
+    const x = Math.round((clientX / window.innerWidth) * 100);
+    const y = Math.round((clientY / window.innerHeight) * 100);
+    const overlay = document.querySelector('.page-swoosh');
+    root.classList.add('swoosh-leaving');
+    if (overlay) {
+      overlay.style.setProperty('--swoosh-x', `${x}%`);
+      overlay.style.setProperty('--swoosh-y', `${y}%`);
+      overlay.classList.add('is-active');
+    }
+    const from = slot.getBoundingClientRect();
+    const to = homeTarget();
+    const fromRot = { x: pivot.rotation.x, y: pivot.rotation.y };
+    const begin = performance.now();
+    const duration = 850;
+    if (frame !== null) cancelAnimationFrame(frame);
+    const tick = (now) => {
+      const k = Math.min(1, (now - begin) / duration);
+      const e = ease(k);
+      slot.style.margin = '0';
+      slot.style.left = `${from.left + (to.left - from.left) * e}px`;
+      slot.style.top = `${from.top + (to.top - from.top) * e}px`;
+      slot.style.width = `${from.width + (to.width - from.width) * e}px`;
+      slot.style.height = `${from.height + (to.height - from.height) * e}px`;
+      pivot.rotation.set(fromRot.x * (1 - e), fromRot.y * (1 - e), 0);
+      resize();
+      renderer.render(scene, camera);
+      if (k < 1) {
+        requestAnimationFrame(tick);
+        return;
+      }
+      try {
+        sessionStorage.setItem('swoosh', JSON.stringify({ x, y, t: Date.now(), logo: true }));
+      } catch (err) {
+        // Private mode: the homepage simply appears without the transition.
+      }
+      window.location.href = href;
+    };
+    requestAnimationFrame(tick);
+  };
+
+  if (!reduceMotion) {
+    document.addEventListener('click', (event) => {
+      if (leaving || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href]');
+      if (!link || link.hasAttribute('download')) return;
+      if (link.target && link.target !== '_self') return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (!/(^|\/)(index\.html)?$/.test(url.pathname)) return; // only links to the homepage
+      if (url.pathname === window.location.pathname) return;
+      event.preventDefault();
+      const rect = link.getBoundingClientRect();
+      flyHome(url.href, event.clientX || rect.left + rect.width / 2, event.clientY || rect.top + rect.height / 2);
+    }, true);
+  }
+
+  // Back button after leaving: put the logo back in its corner.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !leaving) return;
+    leaving = false;
+    ['margin', 'left', 'top', 'width', 'height'].forEach((prop) => slot.style.removeProperty(prop));
+    document.documentElement.classList.remove('swoosh-leaving');
+    document.querySelector('.page-swoosh')?.classList.remove('is-active');
     resize();
     requestRender();
   });

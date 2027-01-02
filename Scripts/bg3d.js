@@ -210,14 +210,17 @@ gl_Position = projectionMatrix * mvPosition;`);
     } catch (err) {
       // Private mode: the next page simply appears without the transition.
     }
-    if (!overlay || reduceMotion) {
-      window.location.href = href;
-      return;
-    }
-    overlay.style.setProperty('--swoosh-x', `${x}%`);
-    overlay.style.setProperty('--swoosh-y', `${y}%`);
+    window.location.href = href;
+  };
+
+  // The blue starts right away, from the click point; the logo glides to its corner above it.
+  const startBlue = (clientX, clientY) => {
+    const overlay = document.querySelector('.page-swoosh');
+    if (!overlay || reduceMotion) return;
+    overlay.style.setProperty('--swoosh-x', `${Math.round((clientX / window.innerWidth) * 100)}%`);
+    overlay.style.setProperty('--swoosh-y', `${Math.round((clientY / window.innerHeight) * 100)}%`);
     overlay.classList.add('is-active');
-    window.setTimeout(() => { window.location.href = href; }, 460);
+    document.documentElement.classList.add('swoosh-leaving');
   };
 
   const flyTo = (href, clientX, clientY) => {
@@ -232,6 +235,7 @@ gl_Position = projectionMatrix * mvPosition;`);
       clientY,
     };
     document.body.classList.add('is-leaving');
+    startBlue(clientX, clientY);
     if (reduceMotion) requestAnimationFrame(render);
   };
   const flyStep = (now) => {
@@ -273,6 +277,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     pos.set(0, 0);
     document.body.classList.remove('is-leaving');
     document.querySelector('.page-swoosh')?.classList.remove('is-active');
+    document.documentElement.classList.remove('swoosh-leaving');
     resize();
     last = performance.now();
     requestAnimationFrame(render);
@@ -316,8 +321,16 @@ gl_Position = projectionMatrix * mvPosition;`);
 
   requestAnimationFrame(render);
   document.body.classList.add('has-3d-background');
+  // Tell the page transition (site.js) that the logo is on screen, so the blue can open.
+  requestAnimationFrame(() => requestAnimationFrame(() => document.dispatchEvent(new Event('logo3d:ready'))));
 };
 
-const begin = () => start().catch((err) => console.warn('3D background not available:', err));
-if (document.readyState === 'complete') begin();
+const begin = () => start().then(() => {
+  if (!document.body.classList.contains('has-3d-background')) document.dispatchEvent(new Event('logo3d:failed'));
+}).catch((err) => {
+  console.warn('3D background not available:', err);
+  document.dispatchEvent(new Event('logo3d:failed'));
+});
+// Arriving through the blue transition: start straight away, so the logo is there above the blue.
+if (document.documentElement.classList.contains('swoosh-in') || document.readyState === 'complete') begin();
 else window.addEventListener('load', begin);

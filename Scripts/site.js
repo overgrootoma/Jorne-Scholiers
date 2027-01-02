@@ -2247,7 +2247,7 @@
     window.addEventListener('pageshow', (event) => {
       if (!event.persisted) return;
       overlay.classList.remove('is-active');
-      root.classList.remove('swoosh-in', 'swoosh-out');
+      root.classList.remove('swoosh-in', 'swoosh-out', 'swoosh-leaving');
     });
 
     if (!reduceMotion) {
@@ -2276,6 +2276,7 @@
           // Private mode: the next page simply appears without the transition.
         }
         overlay.classList.add('is-active');
+        root.classList.add('swoosh-leaving');
         window.setTimeout(() => {
           window.location.href = url.href;
         }, 460);

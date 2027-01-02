@@ -51,21 +51,25 @@
   </script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
   <script type="module" src="Scripts/bg3d.js"></script>
-  <link rel="stylesheet" href="Css/style.css?v=42144bb6">
+  <link rel="stylesheet" href="Css/style.css?v=87dea068">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://jornescholiers.be/#jorne-scholiers","name":"Jorne Scholiers","url":"https://jornescholiers.be/","image":"https://jornescholiers.be/images/Jorne%20Scholiers%20about%20picture.jpg","jobTitle":"Graphic and Visual Designer","description":"Jorne Scholiers is a graphic and visual designer in Ghent (Gent), Belgium, making experimental work across visual identity, editorial design, typography, creative coding and photography.","email":"mailto:info@jornescholiers.be","sameAs":["https://www.instagram.com/byjorne/","https://www.linkedin.com/in/jorne-scholiers-28555923b/"],"affiliation":{"@type":"EducationalOrganization","name":"LUCA School of Arts","url":"https://www.luca-arts.be/"},"alumniOf":{"@type":"EducationalOrganization","name":"LUCA School of Arts"},"address":{"@type":"PostalAddress","addressLocality":"Ghent","addressRegion":"East Flanders","addressCountry":"BE"},"homeLocation":{"@type":"Place","name":"Ghent, Belgium"},"knowsAbout":["Graphic design","Visual design","Experimental graphic design","Visual identity","Editorial design","Book design","Typography","Poster design","Creative coding","Generative design","Experimental photography"]},{"@type":"WebSite","@id":"https://jornescholiers.be/#website","name":"Jorne Scholiers","alternateName":"Jorne Scholiers — Graphic Design Portfolio","url":"https://jornescholiers.be/","description":"Jorne Scholiers is a graphic and visual designer in Ghent (Gent), Belgium, making experimental work across visual identity, editorial design, typography, creative coding and photography.","author":{"@id":"https://jornescholiers.be/#jorne-scholiers"},"inLanguage":"en"}]}</script>
   <style>
-    /* PREVIEW: big, light grey 3D logo bouncing around behind the homepage (Scripts/bg3d.js). */
-    .home-bg-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: -1; pointer-events: none; opacity: 0; filter: grayscale(1); transition: opacity 900ms ease; }
+    /* PREVIEW: big, light grey 3D logo in the middle, behind the homepage, reacting to the mouse (Scripts/bg3d.js). */
+    /* Drawn like the corner logo (inverted, difference blend), so it looks the same above the blue transition. */
+    .home-bg-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: -1; pointer-events: none; opacity: 0; filter: invert(1) grayscale(1); mix-blend-mode: difference; transition: opacity 900ms ease; }
     body.has-3d-background .home-bg-canvas { opacity: 0.2; }
     /* Corner logo hidden (the logo now lives in the background); content starts at the top. */
     body.page-home .site-logo-slot { visibility: hidden !important; pointer-events: none !important; }
     body.page-home { --site-logo-height: 0px !important; --site-logo-offset-y: 0px !important; }
-    /* Leaving the page: content fades away, the logo comes forward in full colour and glides to the corner. */
+    /* Leaving the page: the page turns blue, the logo comes forward above the blue and glides to the corner. */
     body.page-home main.home-exhibition { transition: opacity 450ms ease; }
     body.page-home .home-archive-link { transition: opacity 450ms ease; }
     body.page-home.is-leaving main.home-exhibition,
     body.page-home.is-leaving .home-archive-link { opacity: 0; pointer-events: none; }
-    body.page-home.is-leaving .home-bg-canvas { opacity: 1; filter: none; z-index: 40; transition: opacity 700ms ease; }
+    body.page-home.is-leaving .home-bg-canvas { opacity: 1; z-index: 10001; transition: opacity 400ms ease; }
+    /* Arriving from another page: the logo is already in the middle above the blue, and fades to light grey as the blue opens. */
+    html.swoosh-in body.page-home .home-bg-canvas { opacity: 1; z-index: 10001; transition: none; }
+    html.swoosh-in.swoosh-out body.page-home .home-bg-canvas { opacity: 0.2; transition: opacity 600ms ease; }
   </style>
 </head>
 <body class="page-home">
@@ -197,6 +201,6 @@
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="Scripts/smooth-scroll.js?v=92ea6324" defer></script>
-  <script src="Scripts/site.js?v=86d0d247" defer></script>
+  <script src="Scripts/site.js?v=8da63250" defer></script>
 </body>
 </html>
