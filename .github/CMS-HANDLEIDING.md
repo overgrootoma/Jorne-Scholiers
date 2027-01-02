@@ -35,6 +35,9 @@ Project images, Archive, Cover and overview images en Photography).
    - **Text**: je beschrijving. Eén enter = nieuwe regel, een lege regel = nieuwe alinea.
    - **Photo order**: voeg alle foto's van het project toe als vakjes, in de juiste volgorde.
    - **Homepage hover images**: max. 4 foto's die verschijnen als je over de titel beweegt
+     Op gsm vullen ze het hele scherm. Staat er een staande uitsnede (1080 x 2340) in
+     `images/homepage-mobile/<project>/<zelfde bestandsnaam>.webp`, dan toont de gsm die; anders
+     wordt de gewone foto in het midden uitgesneden.
    - **Files**: PDF's (worden een link, met jouw **Link text**) of video's (worden getoond)
    - **Old project folder**: leeg laten
 3. Klik **Save**. Na 1 à 2 minuten staat het project online, met alle foto's op volle breedte.
