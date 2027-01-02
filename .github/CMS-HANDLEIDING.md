@@ -40,8 +40,18 @@ Project images, Archive, Cover and overview images en Photography).
 3. Klik **Save**. Na 1 à 2 minuten staat het project online, met alle foto's op volle breedte.
 4. Open daarna de **layout-editor** om de foto's te schikken (zie 4).
 
-Wil je het eerst verbergen? Vink **Hide this project** aan. Het blijft dan bewaard,
-maar niemand ziet het.
+### Kiezen waar een project staat
+
+Elk project heeft twee aparte knoppen:
+
+- **Show on homepage**: het project staat in de projectlijst op de homepage.
+- **Show on Projects overview**: het project staat op de Projects-pagina.
+
+Je kan ze los van elkaar aan- of uitzetten. Staan ze allebei uit, dan blijft de projectpagina
+bestaan, maar enkel voor wie de link heeft (ze staat ook niet in Google).
+
+Wil je het project helemaal offline? Vink **Hide this project completely** aan. Het blijft dan
+bewaard, maar niemand ziet het, ook niet via de link. Dit gaat voor op de twee knoppen.
 
 ## 3. Een bestaand project aanpassen
 

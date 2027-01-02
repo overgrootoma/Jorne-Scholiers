@@ -8,6 +8,8 @@
   "short_title": "",
   "year": 2026,
   "order": 2,
+  "show_on_homepage": true,
+  "show_in_overview": true,
   "hidden": false,
   "folder": "2026 Isolation",
   "cover": "/images/cover photo's/Isolation.png",

@@ -37,7 +37,7 @@ content:
     format: json
     filename: "{fields.year}-{primary}.json"
     view:
-      fields: [title, year, order, hidden]
+      fields: [title, year, order, show_on_homepage, show_in_overview, hidden]
       primary: title
       sort: [order, year, title]
       default:
@@ -75,9 +75,19 @@ content:
         label: Position
         description: 1 is the top of the list. Leave empty to place the project at the end.
         type: number
+      - name: show_on_homepage
+        label: Show on homepage
+        description: On = the project is in the project list on the homepage.
+        type: boolean
+        default: true
+      - name: show_in_overview
+        label: Show on Projects overview
+        description: On = the project is on the Projects page. Works separately from the homepage button. With both off, only people who have the link can open the project.
+        type: boolean
+        default: true
       - name: hidden
-        label: Hide this project
-        description: Keeps the project off the site without deleting it.
+        label: Hide this project completely
+        description: Takes the whole project offline (also its own page) without deleting it. Goes before the two buttons above.
         type: boolean
         default: false
       - name: folder

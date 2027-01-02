@@ -7,6 +7,8 @@
   ],
   "year": 2024,
   "order": 8,
+  "show_on_homepage": true,
+  "show_in_overview": true,
   "hidden": false,
   "folder": "2024 Poster Party",
   "cover": "/images/cover photo's/Poster party.webp",

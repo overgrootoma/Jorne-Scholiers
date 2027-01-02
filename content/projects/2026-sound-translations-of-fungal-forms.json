@@ -9,6 +9,8 @@
   "short_title": "STFF",
   "year": 2026,
   "order": 1,
+  "show_on_homepage": true,
+  "show_in_overview": true,
   "hidden": false,
   "folder": "2026 Sound Translations of Fungal Forms",
   "cover": "/images/cover photo's/img-3954.jpeg",
